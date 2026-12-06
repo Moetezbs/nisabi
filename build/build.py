@@ -31,7 +31,7 @@ open(out + "/sw-register.js", "w").write("""if ('serviceWorker' in navigator && 
   });
 }
 """)
-open(out + "/sw.js", "w").write("""const CACHE = 'nisabi-v3';
+open(out + "/sw.js", "w").write("""const CACHE = 'nisabi-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './sw-register.js', './confidentialite.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });

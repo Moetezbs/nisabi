@@ -1,0 +1,55 @@
+import { createRequire } from 'module';
+const require = createRequire('/opt/node22/lib/node_modules/');
+const { chromium } = require('playwright');
+const url = process.argv[2];
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR' });
+const p = await ctx.newPage();
+const errs = [];
+p.on('console', m => { if (['error','warning'].includes(m.type())) errs.push(m.text()); });
+p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
+await p.clock.setFixedTime(new Date('2026-12-06T12:00:00'));
+await p.goto(url); await p.waitForTimeout(300);
+const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
+const vis = async q => (await p.locator('section.scr:visible').getAttribute('id')) === q;
+const yes = q => p.click(`#s-${q} input[name=q_${q}][value="1"] >> xpath=..`);
+const no = async q => { await p.click(`#s-${q} input[name=q_${q}][value="0"] >> xpath=..`); await p.waitForTimeout(300); };
+const cont = q => p.click(`#s-${q} [data-next]`);
+const held = (id, v) => p.click(`input[name=h_${id}][value=${v}] >> xpath=..`);
+await p.click('#s-cur [data-next]');
+await yes('cash'); ok(await p.isVisible('input[name=h_cash][value=old]') && !(await p.isVisible('#cash_d')), '« Depuis quand ? » visible, date cachée par défaut');
+await p.fill('#cash', '3200'); await cont('cash');
+await yes('sav'); await p.fill('#sav', '12500'); await held('sav', 'new'); ok(await p.isVisible('#sav_d'), 'Moins d’un an → date affichée');
+await cont('sav'); ok(await vis('s-sav'), 'date manquante bloque');
+ok((await p.textContent('#s-sav .row .msg')).includes('date'), 'message date manquante');
+await p.fill('#sav_d', '2026-06-01'); await cont('sav');
+await no('inc'); await yes('gold'); await p.fill('#gw', '40'); await cont('gold');
+for (const q of ['silver','stk','trd','rec','oth']) await no(q);
+await yes('dbt'); await p.fill('#dbt', '2400'); await p.fill('#bil', '650'); await cont('dbt');
+ok(await vis('s-res'), 'synthèse');
+const tb = await p.textContent('#tb'); const up = await p.textContent('#up');
+ok(tb.includes('Détenu depuis le 1 juin 2026') && tb.includes('Détenu depuis plus d’un an'.replace('’',"'")), 'dates de détention dans la synthèse');
+ok(tb.includes('Compté à partir du 21 mai 2027'), 'global : compté à partir du 21 mai 2027');
+ok(up.includes('21 mai 2027') && up.includes('400,78'), 'échéance globale : ' + up);
+ok((await p.textContent('#amt')).includes('0,00'), 'pas encore due');
+await p.screenshot({ path: '/tmp/v4-global.png', fullPage: true });
+// mode par bien
+await p.click('#set summary'); await p.click('input[name=hm][value=asset] >> xpath=..');
+ok((await p.textContent('#up')).includes('21 mai 2027 : la zakat devient due, estimée à 400,78'), 'par bien, nissab atteint plus tard : ' + await p.textContent('#up'));
+// Scénario C : épargne ancienne, placements récents
+await p.click('#s-res [data-prev]'); await cont('cash'); await held('sav', 'old'); await cont('sav');
+await p.click('#s-inc [data-next]').catch(()=>{}); // inc answered no -> continue hidden
+await no('inc'); await cont('gold'); await no('silver');
+await yes('stk'); await p.fill('#stk', '6000'); await held('stk', 'new'); await p.fill('#stk_d', '2026-10-01'); await cont('stk');
+for (const q of ['trd','rec','oth']) await no(q);
+await cont('dbt');
+ok((await p.textContent('#amt')).includes('400,78'), 'due aujourd’hui sur les biens anciens : ' + await p.textContent('#amt'));
+const tb2 = await p.textContent('#tb'), up2 = await p.textContent('#up');
+ok(tb2.includes('Compté aujourd') && tb2.includes('Compté à partir du 20 septembre 2027'), 'placements comptés à partir du 20 septembre 2027');
+ok(up2.includes('20 septembre 2027') && up2.includes('150,00'), 'échéance à venir : ' + up2);
+await p.screenshot({ path: '/tmp/v4-asset.png', fullPage: true });
+for (const l of ['ar','en']) { await p.click(`button[data-l=${l}]`); const e = await p.evaluate(() => [...document.querySelectorAll('[data-t]')].filter(x => x.textContent.trim()==='').map(x=>x.dataset.t)); ok(!e.length, l + ' sans texte manquant ' + JSON.stringify(e)); }
+await p.screenshot({ path: '/tmp/v4-en.png', fullPage: true });
+await p.click('#clr'); ok(await vis('s-cur'), 'recommencer');
+console.log('errors:', JSON.stringify(errs));
+await b.close();

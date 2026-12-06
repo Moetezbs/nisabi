@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-J/geDwXHivNGLCcpWwdTdlLeypAJQ/qrHp8LLWksVpM='; style-src 'sha256-E0sk0h06mWqD7fV5bHLiLOmgUKCeLBoGauWnGfVMoGI='; img-src data: 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types nisabi-sw; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-LTZgn4VOivhg62QLJ0MgVR45Mug7j2zaxcsIcefXWJQ='; style-src 'sha256-ieN/Zc9Y8bZznQyOYHfrb/AcSmw1qPXgaJiL9Jhp4d0='; img-src data: 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types nisabi-sw; manifest-src 'self'; worker-src 'self'">
 <meta name="referrer" content="no-referrer">
 <title>Nisabi</title>
 <style>
@@ -47,7 +47,8 @@ input[type=date]{font-size:15px;font-family:inherit;width:100%;min-height:46px;p
 .hgh{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:14px;flex-wrap:wrap}.hgh b{color:var(--bt)}
 .track.t2{margin:12px 0 10px}.track.t2 .fill{background:var(--gold)}.track.t2 .fill.done{background:var(--blue)}
 .hg{border-top:1px solid var(--line);padding-top:14px;padding-bottom:14px}
-.pend{display:block;font-size:12px;color:var(--gold)}
+.pend{display:block;font-size:12px;color:var(--gold)}.sub{display:block;font-size:12px;color:var(--mute);font-weight:400}.sub.ok{color:var(--bt)}.sub.pend{color:var(--gold)}
+.syt{padding:14px 22px 6px;font-weight:700}.up h2{font-size:18px;padding:14px 0 4px}.up ul{margin:0 0 14px;padding-inline-start:1.1em}.up li{margin:.4em 0;font-size:15px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px}
 input[type=text],input[type=password],select{font-size:16px;font-family:inherit;width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);text-align:end;unicode-bidi:plaintext}
 select{text-align:start}
@@ -125,8 +126,8 @@ main{padding:18px max(4vw,14px) 40px}
 .yn label:has(input:checked){background:var(--blue);border-color:var(--blue);color:#fff}
 .yn label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
 .lab{display:flex;align-items:center;font-weight:500}
-.dw{grid-column:1/-1;display:flex;justify-content:flex-end}
-.dw input{max-width:210px}
+.dw{grid-column:1/-1;padding:4px 0 2px}.dw .lbl{font-size:14px;color:var(--mute);display:flex;align-items:center}
+.dw .seg{padding:4px 0 6px}.dw .seg label{min-height:40px;padding:6px 10px;font-size:14px}.dw input[type=date]{max-width:240px}.dw input[hidden]{display:none}
 .dl{background:none;border:0;color:var(--bt);font:inherit;font-size:13px;cursor:pointer;padding:4px 0;text-decoration:underline}
 .dl[hidden],.row[hidden],.chk[hidden],.scr[hidden]{display:none}
 .empty{color:var(--mute);padding:12px 0;margin:0}.empty[hidden]{display:none}
@@ -170,7 +171,7 @@ details.adv{border-top:1px solid var(--line)}
 <p class="def" id="qh-cash" data-t="qh_cash" hidden></p>
 <div class="yn big" role="radiogroup"><label><input type="radio" name="q_cash" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_cash" value="0"><span data-t="no"></span></label></div>
 <div class="card fields" hidden>
-<div class="row"><div class="lab"><label for="cash" data-t="cash"></label><button type="button" class="q" data-x="h-cash">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="cash"><p class="def" id="h-cash" data-t="cash_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="cash_d" hidden></div><p class="msg"></p></div>
+<div class="row"><div class="lab"><label for="cash" data-t="cash"></label><button type="button" class="q" data-x="h-cash">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="cash"><p class="def" id="h-cash" data-t="cash_h" hidden></p><div class="dw"><div class="lbl"><span data-t="held"></span><button type="button" class="q" data-x="hd-cash">?</button></div><p class="def" id="hd-cash" data-t="held_h" hidden></p><div class="seg"><label><input type="radio" name="h_cash" value="old" checked><span data-t="h_old"></span></label><label><input type="radio" name="h_cash" value="new"><span data-t="h_new"></span></label></div><input type="date" class="dt" id="cash_d" hidden></div><p class="msg"></p></div>
 </div>
 <div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
 </section>
@@ -179,7 +180,7 @@ details.adv{border-top:1px solid var(--line)}
 <p class="def" id="qh-sav" data-t="qh_sav" hidden></p>
 <div class="yn big" role="radiogroup"><label><input type="radio" name="q_sav" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_sav" value="0"><span data-t="no"></span></label></div>
 <div class="card fields" hidden>
-<div class="row"><div class="lab"><label for="sav" data-t="sav"></label><button type="button" class="q" data-x="h-sav">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="sav"><p class="def" id="h-sav" data-t="sav_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="sav_d" hidden></div><p class="msg"></p></div>
+<div class="row"><div class="lab"><label for="sav" data-t="sav"></label><button type="button" class="q" data-x="h-sav">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="sav"><p class="def" id="h-sav" data-t="sav_h" hidden></p><div class="dw"><div class="lbl"><span data-t="held"></span><button type="button" class="q" data-x="hd-sav">?</button></div><p class="def" id="hd-sav" data-t="held_h" hidden></p><div class="seg"><label><input type="radio" name="h_sav" value="old" checked><span data-t="h_old"></span></label><label><input type="radio" name="h_sav" value="new"><span data-t="h_new"></span></label></div><input type="date" class="dt" id="sav_d" hidden></div><p class="msg"></p></div>
 </div>
 <div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
 </section>
@@ -188,7 +189,7 @@ details.adv{border-top:1px solid var(--line)}
 <p class="def" id="qh-inc" data-t="qh_inc" hidden></p>
 <div class="yn big" role="radiogroup"><label><input type="radio" name="q_inc" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_inc" value="0"><span data-t="no"></span></label></div>
 <div class="card fields" hidden>
-<div class="row"><div class="lab"><label for="inc" data-t="inc"></label><button type="button" class="q" data-x="h-inc">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="inc"><p class="def" id="h-inc" data-t="inc_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="inc_d" hidden></div><p class="msg"></p></div>
+<div class="row"><div class="lab"><label for="inc" data-t="inc"></label><button type="button" class="q" data-x="h-inc">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="inc"><p class="def" id="h-inc" data-t="inc_h" hidden></p><div class="dw"><div class="lbl"><span data-t="held"></span><button type="button" class="q" data-x="hd-inc">?</button></div><p class="def" id="hd-inc" data-t="held_h" hidden></p><div class="seg"><label><input type="radio" name="h_inc" value="old" checked><span data-t="h_old"></span></label><label><input type="radio" name="h_inc" value="new"><span data-t="h_new"></span></label></div><input type="date" class="dt" id="inc_d" hidden></div><p class="msg"></p></div>
 </div>
 <div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
 </section>
@@ -197,8 +198,8 @@ details.adv{border-top:1px solid var(--line)}
 <p class="def" id="qh-gold" data-t="qh_gold" hidden></p>
 <div class="yn big" role="radiogroup"><label><input type="radio" name="q_gold" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_gold" value="0"><span data-t="no"></span></label></div>
 <div class="card fields" hidden>
-<div class="row"><div class="lab"><label for="gw" data-t="gold"></label><button type="button" class="q" data-x="h-carat">?</button></div><div class="pair"><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="gw"><select id="gk" aria-label="Carat"><option value="24">24 K</option><option value="22">22 K</option><option value="21">21 K</option><option value="18" selected>18 K</option></select></div><p class="def" id="h-carat" data-g="3" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="gw_d" hidden></div><p class="msg"></p></div>
-<div class="row"><div class="lab"><label for="jw" data-t="jw"></label><button type="button" class="q" data-x="h-jw">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="jw"><p class="def" id="h-jw" data-t="jw_h2" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="jw_d" hidden></div><p class="msg"></p></div>
+<div class="row"><div class="lab"><label for="gw" data-t="gold"></label><button type="button" class="q" data-x="h-carat">?</button></div><div class="pair"><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="gw"><select id="gk" aria-label="Carat"><option value="24">24 K</option><option value="22">22 K</option><option value="21">21 K</option><option value="18" selected>18 K</option></select></div><p class="def" id="h-carat" data-g="3" hidden></p><div class="dw"><div class="lbl"><span data-t="held"></span><button type="button" class="q" data-x="hd-gw">?</button></div><p class="def" id="hd-gw" data-t="held_h" hidden></p><div class="seg"><label><input type="radio" name="h_gw" value="old" checked><span data-t="h_old"></span></label><label><input type="radio" name="h_gw" value="new"><span data-t="h_new"></span></label></div><input type="date" class="dt" id="gw_d" hidden></div><p class="msg"></p></div>
+<div class="row"><div class="lab"><label for="jw" data-t="jw"></label><button type="button" class="q" data-x="h-jw">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="jw"><p class="def" id="h-jw" data-t="jw_h2" hidden></p><div class="dw"><div class="lbl"><span data-t="held"></span><button type="button" class="q" data-x="hd-jw">?</button></div><p class="def" id="hd-jw" data-t="held_h" hidden></p><div class="seg"><label><input type="radio" name="h_jw" value="old" checked><span data-t="h_old"></span></label><label><input type="radio" name="h_jw" value="new"><span data-t="h_new"></span></label></div><input type="date" class="dt" id="jw_d" hidden></div><p class="msg"></p></div>
 <label class="chk"><input type="checkbox" id="jwi"><span data-t="jwi"></span></label>
 </div>
 <div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
@@ -208,7 +209,7 @@ details.adv{border-top:1px solid var(--line)}
 <p class="def" id="qh-silver" data-t="qh_silver" hidden></p>
 <div class="yn big" role="radiogroup"><label><input type="radio" name="q_silver" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_silver" value="0"><span data-t="no"></span></label></div>
 <div class="card fields" hidden>
-<div class="row"><div class="lab"><label for="sg" data-t="silver"></label><button type="button" class="q" data-x="h-sg">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="sg"><p class="def" id="h-sg" data-t="silver_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="sg_d" hidden></div><p class="msg"></p></div>
+<div class="row"><div class="lab"><label for="sg" data-t="silver"></label><button type="button" class="q" data-x="h-sg">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="sg"><p class="def" id="h-sg" data-t="silver_h" hidden></p><div class="dw"><div class="lbl"><span data-t="held"></span><button type="button" class="q" data-x="hd-sg">?</button></div><p class="def" id="hd-sg" data-t="held_h" hidden></p><div class="seg"><label><input type="radio" name="h_sg" value="old" checked><span data-t="h_old"></span></label><label><input type="radio" name="h_sg" value="new"><span data-t="h_new"></span></label></div><input type="date" class="dt" id="sg_d" hidden></div><p class="msg"></p></div>
 </div>
 <div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
 </section>
@@ -217,7 +218,7 @@ details.adv{border-top:1px solid var(--line)}
 <p class="def" id="qh-stk" data-t="qh_stk" hidden></p>
 <div class="yn big" role="radiogroup"><label><input type="radio" name="q_stk" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_stk" value="0"><span data-t="no"></span></label></div>
 <div class="card fields" hidden>
-<div class="row"><div class="lab"><label for="stk" data-t="stk"></label><button type="button" class="q" data-x="h-stk">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="stk"><p class="def" id="h-stk" data-t="stk_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="stk_d" hidden></div><p class="msg"></p></div>
+<div class="row"><div class="lab"><label for="stk" data-t="stk"></label><button type="button" class="q" data-x="h-stk">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="stk"><p class="def" id="h-stk" data-t="stk_h" hidden></p><div class="dw"><div class="lbl"><span data-t="held"></span><button type="button" class="q" data-x="hd-stk">?</button></div><p class="def" id="hd-stk" data-t="held_h" hidden></p><div class="seg"><label><input type="radio" name="h_stk" value="old" checked><span data-t="h_old"></span></label><label><input type="radio" name="h_stk" value="new"><span data-t="h_new"></span></label></div><input type="date" class="dt" id="stk_d" hidden></div><p class="msg"></p></div>
 </div>
 <div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
 </section>
@@ -226,7 +227,7 @@ details.adv{border-top:1px solid var(--line)}
 <p class="def" id="qh-trd" data-t="qh_trd" hidden></p>
 <div class="yn big" role="radiogroup"><label><input type="radio" name="q_trd" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_trd" value="0"><span data-t="no"></span></label></div>
 <div class="card fields" hidden>
-<div class="row"><div class="lab"><label for="trd" data-t="trd"></label><button type="button" class="q" data-x="h-trd">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="trd"><p class="def" id="h-trd" data-t="trd_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="trd_d" hidden></div><p class="msg"></p></div>
+<div class="row"><div class="lab"><label for="trd" data-t="trd"></label><button type="button" class="q" data-x="h-trd">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="trd"><p class="def" id="h-trd" data-t="trd_h" hidden></p><div class="dw"><div class="lbl"><span data-t="held"></span><button type="button" class="q" data-x="hd-trd">?</button></div><p class="def" id="hd-trd" data-t="held_h" hidden></p><div class="seg"><label><input type="radio" name="h_trd" value="old" checked><span data-t="h_old"></span></label><label><input type="radio" name="h_trd" value="new"><span data-t="h_new"></span></label></div><input type="date" class="dt" id="trd_d" hidden></div><p class="msg"></p></div>
 </div>
 <div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
 </section>
@@ -235,7 +236,7 @@ details.adv{border-top:1px solid var(--line)}
 <p class="def" id="qh-rec" data-t="qh_rec" hidden></p>
 <div class="yn big" role="radiogroup"><label><input type="radio" name="q_rec" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_rec" value="0"><span data-t="no"></span></label></div>
 <div class="card fields" hidden>
-<div class="row"><div class="lab"><label for="rec" data-t="rec"></label><button type="button" class="q" data-x="h-rec">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="rec"><p class="def" id="h-rec" data-t="rec_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="rec_d" hidden></div><p class="msg"></p></div>
+<div class="row"><div class="lab"><label for="rec" data-t="rec"></label><button type="button" class="q" data-x="h-rec">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="rec"><p class="def" id="h-rec" data-t="rec_h" hidden></p><div class="dw"><div class="lbl"><span data-t="held"></span><button type="button" class="q" data-x="hd-rec">?</button></div><p class="def" id="hd-rec" data-t="held_h" hidden></p><div class="seg"><label><input type="radio" name="h_rec" value="old" checked><span data-t="h_old"></span></label><label><input type="radio" name="h_rec" value="new"><span data-t="h_new"></span></label></div><input type="date" class="dt" id="rec_d" hidden></div><p class="msg"></p></div>
 </div>
 <div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
 </section>
@@ -244,7 +245,7 @@ details.adv{border-top:1px solid var(--line)}
 <p class="def" id="qh-oth" data-t="qh_oth" hidden></p>
 <div class="yn big" role="radiogroup"><label><input type="radio" name="q_oth" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_oth" value="0"><span data-t="no"></span></label></div>
 <div class="card fields" hidden>
-<div class="row"><div class="lab"><label for="oth" data-t="oth"></label><button type="button" class="q" data-x="h-oth">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="oth"><p class="def" id="h-oth" data-t="qh_oth" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="oth_d" hidden></div><p class="msg"></p></div>
+<div class="row"><div class="lab"><label for="oth" data-t="oth"></label><button type="button" class="q" data-x="h-oth">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="oth"><p class="def" id="h-oth" data-t="qh_oth" hidden></p><div class="dw"><div class="lbl"><span data-t="held"></span><button type="button" class="q" data-x="hd-oth">?</button></div><p class="def" id="hd-oth" data-t="held_h" hidden></p><div class="seg"><label><input type="radio" name="h_oth" value="old" checked><span data-t="h_old"></span></label><label><input type="radio" name="h_oth" value="new"><span data-t="h_new"></span></label></div><input type="date" class="dt" id="oth_d" hidden></div><p class="msg"></p></div>
 </div>
 <div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
 </section>
@@ -265,9 +266,10 @@ details.adv{border-top:1px solid var(--line)}
 <div class="meter"><div class="track"><div class="fill" id="fill"></div><div class="mark" id="mk"><span data-t="nis_w"></span></div></div>
 <div class="legend"><span><span data-t="net_l"></span> <b id="lnet"></b></span><span><span data-t="nis_l"></span> <b id="lnis"></b></span></div></div>
 <div class="meter hg"><div class="hgh"><span data-t="hg_t"></span><b id="hgd"></b></div><div class="track t2"><div class="fill" id="hfill"></div></div><div class="legend"><span id="hgs"></span><span id="hge"></span></div></div>
-<table><tbody id="tb"></tbody></table>
+<div class="syt" data-t="syn_t"></div><table><tbody id="tb"></tbody></table>
 <div class="actions"><button type="button" class="btn" id="copy" data-t="copy"></button><span class="toast" id="toast" role="status"></span></div>
 </div>
+<div class="card up"><h2 data-t="up_t"></h2><ul id="up"></ul></div>
 <details class="adv card" id="set"><summary data-t="settings"></summary>
 <div class="row"><div class="lab"><label for="pg" data-t="pg"></label></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="pg"><p class="msg"></p></div>
 <div class="row"><div class="lab"><label for="ps" data-t="ps"></label></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="ps"><p class="msg"></p></div>
@@ -394,17 +396,17 @@ ar:{mem:"حفظ إدخالاتي على هذا الجهاز مشفّرة برم�
 sec:["لا موارد خارجية: لا خطوط ولا سكربتات ولا أدوات تتبع. سياسة الأمان (CSP) لا تسمح إلا بشيفرة الصفحة نفسها، المتحقق منها ببصمة SHA-256، وتحظر أي اتصال خارجي.","يُتحقق من كل إدخال (أرقام موجبة، تواريخ ماضية، حد أقصى) ولا يُدرج العرض أي HTML خام (Trusted Types مفروضة): لا مجال للحقن.","الحفظ اختياري ومشفّر (AES-256-GCM، مفتاح مشتق من رمزك عبر PBKDF2-SHA-256 بـ600,000 تكرار). بدون الرمز تبقى البيانات غير مقروءة، و«مسح الكل» يحذفها."]}};
 for(const l in Y)Object.assign(T[l],Y[l]);
 const Z={
-fr:{q_title:"Calculons votre zakat",q_lead:"Quelques questions, une à la fois. Tout reste sur votre appareil.",start:"Commencer",cont:"Continuer",edit:"Modifier mes réponses",p_q:"Question {a} sur {b}",p_cur:"Devise",p_res:"Résultat",a_title:"Vos montants",a_lead:"Indiquez la valeur actuelle de chaque bien.",r_title:"Votre zakat",st1:"Vos biens",st2:"Montants",st3:"Résultat",next:"Suivant",back:"Retour",see:"Voir le résultat",restart:"Recommencer",yes:"Oui",no:"Non",help:"Aide",add_date:"Moins d'un an ? Ajouter la date",none_sel:"Vous n'avez coché aucun bien. Revenez en arrière pour répondre aux questions.",settings:"Cours et réglages",more:"En savoir plus",
+fr:{r_base:"Soumis à la zakat aujourd'hui",held:"Depuis quand l'avez-vous ?",held_h:"La zakat ne compte un bien qu'après une année lunaire (354 jours) de détention : c'est le hawl. Si vous l'avez depuis moins d'un an, indiquez la date pour savoir quand il sera compté.",h_old:"Plus d'un an",h_new:"Moins d'un an",err_need:"Indiquez la date d'acquisition.",r_title:"Synthèse de votre zakat",p_res:"Synthèse",syn_t:"Sur quoi la zakat est calculée",up_t:"Prochaines échéances",since_old:"Détenu depuis plus d'un an",since_d:"Détenu depuis le {d}",inc_now:"Compté aujourd'hui",inc_on:"Compté à partir du {d}",inc_no:"Non compté : sous le nissab",up_first:"{d} : la zakat devient due, estimée à {z}.",up_item:"{d} : {a} ({v}) sera ajouté, soit environ {z} de zakat en plus.",up_all:"{d} : zakat due sur tout ce que vous posséderez à cette date, estimée à {z}.",up_none:"Aucune autre échéance : tout est déjà compté.",up_below:"Pas d'échéance tant que votre patrimoine net reste sous le nissab.",q_title:"Calculons votre zakat",q_lead:"Quelques questions, une à la fois. Tout reste sur votre appareil.",start:"Commencer",cont:"Continuer",edit:"Modifier mes réponses",p_q:"Question {a} sur {b}",p_cur:"Devise",a_title:"Vos montants",a_lead:"Indiquez la valeur actuelle de chaque bien.",st1:"Vos biens",st2:"Montants",st3:"Résultat",next:"Suivant",back:"Retour",see:"Voir le résultat",restart:"Recommencer",yes:"Oui",no:"Non",help:"Aide",add_date:"Moins d'un an ? Ajouter la date",none_sel:"Vous n'avez coché aucun bien. Revenez en arrière pour répondre aux questions.",settings:"Cours et réglages",more:"En savoir plus",
 q_cash:"Avez-vous de l'argent liquide ou sur un compte courant ?",q_sav:"Avez-vous de l'épargne ?",q_inc:"Vous reste-t-il des revenus non dépensés ?",q_gold:"Avez-vous de l'or ?",q_silver:"Avez-vous de l'argent (le métal) ?",q_stk:"Avez-vous des actions, fonds ou crypto ?",q_trd:"Avez-vous des marchandises à vendre ?",q_rec:"Quelqu'un vous doit-il de l'argent ?",q_oth:"Avez-vous d'autres biens soumis à la zakat ?",q_dbt:"Avez-vous des dettes ou factures à payer ?",
 qh_cash:"Billets, pièces, compte bancaire.",qh_sav:"Livrets, comptes épargne, dépôts.",qh_inc:"Salaire, loyers ou primes reçus et pas encore dépensés.",qh_gold:"Lingots, pièces ou bijoux en or.",qh_silver:"Lingots, pièces ou objets en argent.",qh_stk:"Valeur actuelle de vos placements.",qh_trd:"Stock d'un commerce, compté au prix de revente.",qh_rec:"Argent prêté que vous êtes sûr de récupérer.",qh_oth:"Tout autre bien destiné à être vendu ou qui rapporte.",qh_dbt:"Échéances de l'année et factures non payées : elles sont déduites.",
 gold:"Or (lingots, pièces)",jw:"Bijoux en or portés",jw_h2:"Poids en grammes, 18 carats. Comptés seulement si vous cochez la case ci-dessous.",jwi:"Compter les bijoux portés (avis hanafite)",pg:"Prix de l'or 24 carats (par gramme)",ps:"Prix de l'argent (par gramme)",
 title:"Nisabi",footer:"Outil indicatif. Aucune donnée ne quitte votre appareil."},
-en:{q_title:"Let's work out your zakat",q_lead:"A few questions, one at a time. Everything stays on your device.",start:"Start",cont:"Continue",edit:"Edit my answers",p_q:"Question {a} of {b}",p_cur:"Currency",p_res:"Result",a_title:"Your amounts",a_lead:"Enter the current value of each asset.",r_title:"Your zakat",st1:"Your assets",st2:"Amounts",st3:"Result",next:"Next",back:"Back",see:"See the result",restart:"Start over",yes:"Yes",no:"No",help:"Help",add_date:"Less than a year? Add the date",none_sel:"You haven't selected any asset. Go back to answer the questions.",settings:"Prices and settings",more:"Learn more",
+en:{r_base:"Subject to zakat today",held:"How long have you had it?",held_h:"Zakat only counts an asset after one lunar year (354 days) of ownership: the hawl. If you have had it for less than a year, enter the date to see when it will count.",h_old:"Over a year",h_new:"Less than a year",err_need:"Enter the acquisition date.",r_title:"Your zakat summary",p_res:"Summary",syn_t:"What your zakat is based on",up_t:"Coming dates",since_old:"Held for over a year",since_d:"Held since {d}",inc_now:"Counted today",inc_on:"Counted from {d}",inc_no:"Not counted: below the nisab",up_first:"{d}: zakat becomes due, estimated at {z}.",up_item:"{d}: {a} ({v}) will be added, about {z} more zakat.",up_all:"{d}: zakat due on everything you own on that date, estimated at {z}.",up_none:"No other dates: everything is already counted.",up_below:"No due date while your net wealth stays below the nisab.",q_title:"Let's work out your zakat",q_lead:"A few questions, one at a time. Everything stays on your device.",start:"Start",cont:"Continue",edit:"Edit my answers",p_q:"Question {a} of {b}",p_cur:"Currency",a_title:"Your amounts",a_lead:"Enter the current value of each asset.",st1:"Your assets",st2:"Amounts",st3:"Result",next:"Next",back:"Back",see:"See the result",restart:"Start over",yes:"Yes",no:"No",help:"Help",add_date:"Less than a year? Add the date",none_sel:"You haven't selected any asset. Go back to answer the questions.",settings:"Prices and settings",more:"Learn more",
 q_cash:"Do you have cash or money in a current account?",q_sav:"Do you have savings?",q_inc:"Do you have unspent income left?",q_gold:"Do you own gold?",q_silver:"Do you own silver (the metal)?",q_stk:"Do you have shares, funds or crypto?",q_trd:"Do you have goods for sale?",q_rec:"Does anyone owe you money?",q_oth:"Do you have other zakatable assets?",q_dbt:"Do you have debts or bills to pay?",
 qh_cash:"Notes, coins, bank account.",qh_sav:"Savings accounts, deposits.",qh_inc:"Salary, rent or bonuses received and not yet spent.",qh_gold:"Gold bars, coins or jewellery.",qh_silver:"Silver bars, coins or items.",qh_stk:"Current value of your investments.",qh_trd:"Business stock, counted at resale price.",qh_rec:"Money lent that you are sure to get back.",qh_oth:"Any other asset held for sale or income.",qh_dbt:"This year's instalments and unpaid bills: they are deducted.",
 gold:"Gold (bars, coins)",jw:"Gold jewellery worn",jw_h2:"Weight in grams, 18 carat. Only counted if you tick the box below.",jwi:"Count worn jewellery (Hanafi view)",pg:"Price of 24-carat gold (per gram)",ps:"Price of silver (per gram)",
 title:"Nisabi",footer:"Indicative tool. No data leaves your device."},
-ar:{q_title:"لنحسب زكاتك",q_lead:"بضعة أسئلة، سؤال واحد في كل مرة. كل شيء يبقى على جهازك.",start:"ابدأ",cont:"متابعة",edit:"تعديل إجاباتي",p_q:"السؤال {a} من {b}",p_cur:"العملة",p_res:"النتيجة",a_title:"مبالغك",a_lead:"أدخل القيمة الحالية لكل مال.",r_title:"زكاتك",st1:"أموالك",st2:"المبالغ",st3:"النتيجة",next:"التالي",back:"رجوع",see:"عرض النتيجة",restart:"البدء من جديد",yes:"نعم",no:"لا",help:"مساعدة",add_date:"أقل من عام؟ أضف التاريخ",none_sel:"لم تختر أي مال. ارجع للإجابة عن الأسئلة.",settings:"الأسعار والإعدادات",more:"لمعرفة المزيد",
+ar:{r_base:"الخاضع للزكاة اليوم",held:"منذ متى تملكه؟",held_h:"لا يُحتسب المال في الزكاة إلا بعد مرور عام هجري (354 يومًا) على امتلاكه: وهو الحول. إن كان لديك منذ أقل من عام، أدخل التاريخ لمعرفة متى يُحتسب.",h_old:"أكثر من عام",h_new:"أقل من عام",err_need:"أدخل تاريخ الامتلاك.",r_title:"ملخص زكاتك",p_res:"الملخص",syn_t:"على ماذا تُحسب الزكاة",up_t:"المواعيد القادمة",since_old:"مملوك منذ أكثر من عام",since_d:"مملوك منذ {d}",inc_now:"يُحتسب اليوم",inc_on:"يُحتسب ابتداءً من {d}",inc_no:"لا يُحتسب: دون النصاب",up_first:"{d}: تجب الزكاة، وتُقدّر بـ{z}.",up_item:"{d}: يُضاف {a} ({v})، أي نحو {z} زكاة إضافية.",up_all:"{d}: تجب الزكاة على كل ما تملكه في ذلك التاريخ، وتُقدّر بـ{z}.",up_none:"لا مواعيد أخرى: كل شيء محتسب.",up_below:"لا موعد ما دام صافي ثروتك دون النصاب.",q_title:"لنحسب زكاتك",q_lead:"بضعة أسئلة، سؤال واحد في كل مرة. كل شيء يبقى على جهازك.",start:"ابدأ",cont:"متابعة",edit:"تعديل إجاباتي",p_q:"السؤال {a} من {b}",p_cur:"العملة",a_title:"مبالغك",a_lead:"أدخل القيمة الحالية لكل مال.",st1:"أموالك",st2:"المبالغ",st3:"النتيجة",next:"التالي",back:"رجوع",see:"عرض النتيجة",restart:"البدء من جديد",yes:"نعم",no:"لا",help:"مساعدة",add_date:"أقل من عام؟ أضف التاريخ",none_sel:"لم تختر أي مال. ارجع للإجابة عن الأسئلة.",settings:"الأسعار والإعدادات",more:"لمعرفة المزيد",
 q_cash:"هل لديك نقود أو مال في حساب جارٍ؟",q_sav:"هل لديك مدخرات؟",q_inc:"هل بقي لديك دخل لم تنفقه؟",q_gold:"هل تملك ذهبًا؟",q_silver:"هل تملك فضة؟",q_stk:"هل لديك أسهم أو صناديق أو عملات رقمية؟",q_trd:"هل لديك بضاعة للبيع؟",q_rec:"هل لك دين على أحد؟",q_oth:"هل لديك أموال زكوية أخرى؟",q_dbt:"هل عليك ديون أو فواتير؟",
 qh_cash:"أوراق نقدية، عملات، حساب بنكي.",qh_sav:"حسابات التوفير والودائع.",qh_inc:"راتب أو إيجار أو مكافآت قبضتها ولم تنفقها.",qh_gold:"سبائك أو عملات أو حُليّ ذهبية.",qh_silver:"سبائك أو عملات أو أدوات فضية.",qh_stk:"القيمة الحالية لاستثماراتك.",qh_trd:"بضاعة تجارية، تُحسب بسعر البيع.",qh_rec:"مال أقرضته وترجو استرداده.",qh_oth:"أي مال آخر مُعدّ للبيع أو يدرّ دخلًا.",qh_dbt:"أقساط العام والفواتير غير المدفوعة: تُخصم.",
 gold:"الذهب (سبائك، عملات)",jw:"حُليّ ذهبية تُلبس",jw_h2:"الوزن بالغرام، عيار 18. لا تُحتسب إلا إذا اخترت الخانة أدناه.",jwi:"احتساب الحُليّ الملبوسة (رأي الحنفية)",pg:"سعر الذهب عيار 24 (للغرام)",ps:"سعر الفضة (للغرام)",
@@ -412,6 +414,7 @@ title:"نصابي",footer:"أداة تقريبية. لا تغادر أي بيا�
 for(const l in Z)Object.assign(T[l],Z[l]);
 const Q=[['cash',['cash']],['sav',['sav']],['inc',['inc']],['gold',['gw','jw']],['silver',['sg']],['stk',['stk']],['trd',['trd']],['rec',['rec']],['oth',['oth']],['dbt',['dbt','bil']]];
 const QOF={};for(const [q,ids] of Q)for(const id of ids)QOF[id]=q;
+const hv=id=>{const o=document.querySelector('input[name=h_'+id+']:checked');return o?o.value:'old'};
 const ans=q=>{const o=document.querySelector('input[name=q_'+q+']:checked');return !!o&&o.value==='1'};
 const LOC={fr:"fr-FR",en:"en-GB",ar:"ar-u-nu-latn"};
 const $=id=>document.getElementById(id);
@@ -460,10 +463,10 @@ const radio=n=>document.querySelector('input[name='+n+']:checked').value;
 function compute(){
   const r={},dt={};let bad=false;
   for(const id of NUM){
-    const off=QOF[id]&&!ans(QOF[id]),p=off?{v:0,err:''}:parseNum(id),q=(!off&&DATED.includes(id))?parseDate(id):{d:null,err:''},err=p.err||q.err;
+    const off=QOF[id]&&!ans(QOF[id]),p=off?{v:0,err:''}:parseNum(id),q=(!off&&DATED.includes(id))?parseDate(id):{d:null,err:''},need=(!off&&DATED.includes(id)&&p.v>0&&hv(id)==='new'&&!$(id+'_d').value)?t('err_need'):'',err=p.err||q.err||need;
     r[id]=p.v;dt[id]=q.d;if(err)bad=true;
     $(id).setAttribute('aria-invalid',p.err?'true':'false');
-    const de=$(id+'_d');if(de)de.setAttribute('aria-invalid',q.err?'true':'false');
+    const de=$(id+'_d');if(de)de.setAttribute('aria-invalid',(q.err||need)?'true':'false');
     $(id).closest('.row').querySelector('.msg').textContent=err;
   }
   const stp=$('stp').value.trim()===''?100:r.stp,g=r.pg,s=r.ps,items=[];
@@ -494,7 +497,7 @@ function compute(){
   if(bad){start=null;dueDate=null}
   const isDue=!!dueDate&&dueDate<=now;
   const due=isDue?base*rate:0,est=net*rate;
-  return {items,gross,debts,net,nis,rate,due,est,priceOk,bad,basis,mode,H,start,dueDate,isDue,now};
+  return {base,items,gross,debts,net,nis,rate,due,est,priceOk,bad,basis,mode,H,start,dueDate,isDue,now};
 }
 
 function render(){
@@ -520,11 +523,26 @@ function render(){
     $('hgs').textContent=t('hg_from',{d:fd(c.start)});$('hge').textContent=t('hg_to',{d:fd(c.dueDate)});
   }else{hf.style.width='0%';$('hgd').textContent=t('hg_none');$('hgs').textContent='';$('hge').textContent=''}
   const row=(cls,a,b)=>{const tr=mk('tr',cls),t1=mk('td'),t2=mk('td');t1.append(...[].concat(a));t2.append(...[].concat(b));tr.append(t1,t2);return tr};
-  const rows=c.items.map(it=>row('',[t(it.k),...(c.mode==='asset'&&!it.ok?[mk('span','pend',t('pend',{d:fd(it.mat)}))]:[])],f(it.v)));
+  // date à laquelle chaque bien entre dans le calcul
+  const incl=it=>!c.dueDate?null:c.mode==='asset'?(it.mat>c.dueDate?it.mat:c.dueDate):c.dueDate;
+  const rows=c.items.map(it=>{const d=incl(it),now=d&&d<=c.now;
+    return row('',[t(it.k),mk('span','sub',it.d?t('since_d',{d:fd(it.d)}):t('since_old')),mk('span','sub '+(d?(now?'ok':'pend'):''),d?(now?t('inc_now'):t('inc_on',{d:fd(d)})):t('inc_no'))],f(it.v))});
+  const ups=[];
+  if(c.dueDate&&!c.bad){
+    if(c.mode==='global'){if(!c.isDue)ups.push(t('up_all',{d:fd(c.dueDate),z:f(c.est)}))}
+    else{const g=new Map();for(const it of c.items){const d=incl(it);if(d>c.now){if(!g.has(+d))g.set(+d,[]);g.get(+d).push(it)}}
+      let first=!c.isDue;
+      for(const k of [...g.keys()].sort((a,b)=>a-b)){const d=new Date(k);
+        if(first){const base=Math.max(0,c.items.filter(i=>incl(i)<=d).reduce((a,b)=>a+b.v,0)-c.debts);ups.push(t('up_first',{d:fd(d),z:f(base*c.rate)}));first=false}
+        else for(const it of g.get(k))ups.push(t('up_item',{d:fd(d),a:t(it.k),v:f(it.v),z:f(it.v*c.rate)}))}}
+  }
+  if(!ups.length)ups.push(c.dueDate?t('up_none'):t('up_below'));
+  $('up').replaceChildren(...ups.map(x=>mk('li','',x)));
   if(!rows.length){const tr=mk('tr'),td=mk('td','',t('r_none'));td.colSpan=2;tr.append(td);rows.push(tr)}
   rows.push(row('tot',t('r_gross'),f(c.gross)));
   if(c.debts>0)rows.push(row('neg',t('r_debts'),'− '+f(c.debts)));
   rows.push(row('tot',t('r_net'),f(c.net)));
+  if(c.isDue&&Math.abs(c.base-c.net)>0.005)rows.push(row('tot',t('r_base'),f(c.base)));
   rows.push(row('',t('r_zakat',{r:pct(c.rate)}),mk('b','',f(c.due))));
   $('tb').replaceChildren(...rows);save();
 }
@@ -622,7 +640,7 @@ const S=['cur',...Q.map(x=>x[0]),'res'];let pos=0,booted=false;
 const scr=i=>$('s-'+S[i]);
 function refresh(){
   for(const sc of document.querySelectorAll('.qscr')){const on=ans(sc.dataset.q);sc.querySelector('.fields').hidden=!on;sc.querySelector('[data-next]').hidden=!on}
-  for(const id of DATED){const d=$(id+'_d');if(d.value){d.hidden=false;d.previousElementSibling.hidden=true}}
+  for(const id of DATED){const d=$(id+'_d');if(d.value){const o=document.querySelector('input[name=h_'+id+'][value=new]');if(o)o.checked=true}d.hidden=hv(id)!=='new'}
 }
 function prog(){
   const k=S[pos];$('pl').textContent=k==='cur'?t('p_cur'):k==='res'?t('p_res'):t('p_q',{a:String(pos),b:String(Q.length)});
@@ -646,7 +664,7 @@ for(const i of document.querySelectorAll('.qscr .yn input'))i.addEventListener('
   if(i.value==='0')setTimeout(()=>{if(i.checked)go(pos+1)},220);
   else{const f=i.closest('.qscr').querySelector('.fields input[type=text]');if(f)f.focus()}
 });
-for(const b of document.querySelectorAll('.dl'))b.addEventListener('click',()=>{const d=b.nextElementSibling;b.hidden=true;d.hidden=false;d.focus()});
+for(const i of document.querySelectorAll('input[name^=h_]'))i.addEventListener('change',()=>{const id=i.name.slice(2),d=$(id+'_d');if(i.value==='old')d.value='';refresh();render();if(i.value==='new')d.focus()});
 $('f').addEventListener('input',render);
 $('f').addEventListener('change',render);
 $('f').addEventListener('submit',e=>e.preventDefault());
@@ -658,6 +676,7 @@ for(const b of document.querySelectorAll('.q')){b.setAttribute('aria-expanded','
 $('clr').addEventListener('click',()=>{
   for(const id of NUM)if(id!=='pg'&&id!=='ps')$(id).value='';
   for(const id of DATED)$(id+'_d').value='';
+  for(const o of document.querySelectorAll('input[name^=h_][value=old]'))o.checked=true;
   for(const o of document.querySelectorAll('.qscr .yn input'))o.checked=false;
   $('mem').checked=false;$('jwi').checked=false;$('pinbox').hidden=true;wipe();
   refresh();render();go(0);
