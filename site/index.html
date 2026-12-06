@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nQstWdYPc524BScS4LKXMV5HQ9WkkEABR88nw+d32To='; style-src 'sha256-jeOnjK+PRYjYBO8ZBsYLBixBVMiWQUOD8ybfmON7Gq4='; img-src data: 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types nisabi-sw; manifest-src 'self'; worker-src 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Nisabi</title>
+<style>
+/* VOICE: clair, rassurant, neutre ; un outil que l'on remplit en deux minutes.
+   IDEA: un relevé bancaire simplifié, trois étapes puis le montant.
+   PICTURE: le montant dû en grand, jauge actif net / nissab, détail ligne à ligne.
+   COLOUR and TYPE: bleu profond dominant, blanc, accent or pour le nissab ; Inter + IBM Plex Sans Arabic.
+   LAYOUT: barre logo + langues, bandeau bleu, étapes à gauche, résultat collant à droite ; barre fixe sur mobile. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7fd,#070f22);--card:light-dark(#fff,#0e1a36);--ink:light-dark(#0f1a33,#e8eefb);
+--mute:light-dark(#5a6784,#9fb0d3);--line:light-dark(#dde4f2,#1e2d52);--blue:#1f4fd8;--blue2:light-dark(#e8efff,#132650);
+--bt:light-dark(#1f4fd8,#8fb0ff);--gold:light-dark(#9a7414,#e5c158);--err:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic","Geeza Pro",Tahoma,sans-serif;overflow-x:clip}
+:lang(ar) body{font-size:17px}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0;font-weight:700}
+.wrap{max-width:1180px;margin:0 auto}
+.nav{background:var(--card);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.01em}
+.brand svg{width:38px;height:38px;flex:none}
+.langs{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.langs button{background:transparent;color:var(--ink);border:0;min-height:38px;padding:0 14px;border-radius:9px;font-weight:600;font-size:15px;font-family:inherit;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--blue);color:#fff}
+.hero{background:var(--blue);color:#fff;padding:clamp(26px,4vw,48px) max(5vw,16px)}
+.hero h1{font-size:clamp(30px,4.6vw,46px)}
+.hero p{max-width:62ch;margin:.6em 0 0;color:#dbe5ff}
+main{padding:24px max(5vw,16px) 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px;align-items:start}
+.step{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:18px 18px 10px;margin:0 0 16px}
+.step h2{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.step h2 i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue2);color:var(--bt);font-size:15px;flex:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:4px 14px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.step h2+.row{border-top:0}
+.row label,.lbl{font-weight:500}.row small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.row>input,.row>select{max-width:180px;justify-self:end}
+.vd{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 182px 150px;column-gap:8px;font-size:13px;color:var(--mute);margin-top:4px}.cols span{text-align:start}
+input[type=date]{font-size:15px;font-family:inherit;width:100%;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink)}
+.hgh{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:14px;flex-wrap:wrap}.hgh b{color:var(--bt)}
+.track.t2{margin:12px 0 10px}.track.t2 .fill{background:var(--gold)}.track.t2 .fill.done{background:var(--blue)}
+.hg{border-top:1px solid var(--line);padding-top:14px;padding-bottom:14px}
+.pend{display:block;font-size:12px;color:var(--gold)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px}
+input[type=text],input[type=password],select{font-size:16px;font-family:inherit;width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);text-align:end;unicode-bidi:plaintext}
+select{text-align:start}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[aria-invalid=true]{border-color:var(--err)}
+.msg{grid-column:1/-1;color:var(--err);font-size:13px;margin:0}.msg:empty{display:none}
+.q{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--blue2);color:var(--bt);font:700 13px inherit;font-family:inherit;cursor:pointer;margin-inline-start:6px;vertical-align:middle;padding:0}
+.def{grid-column:1/-1;background:var(--blue2);border-radius:10px;padding:10px 12px;font-size:14px;margin:4px 0 8px}
+.def[hidden]{display:none}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--blue);flex:none}
+.seg{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 10px}
+.seg label{flex:1 1 150px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer;min-height:46px;display:flex;align-items:center;gap:8px}
+.seg input{accent-color:var(--blue);margin:0}
+.seg label:has(input:checked){border-color:var(--blue);background:var(--blue2)}
+.note{font-size:13px;color:var(--mute);margin:4px 0 10px}
+details.adv{border-top:1px solid var(--line);margin-top:4px}
+details.adv summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--bt);min-height:44px}
+aside{position:sticky;top:16px}
+.slip{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 14px 34px -22px #1f4fd880}
+.slip .top{padding:22px 22px 16px;background:var(--blue2)}
+.slip .k{font-size:14px;color:var(--mute)}
+.amt{font-size:clamp(40px,6vw,58px);font-weight:700;line-height:1;color:var(--bt);white-space:nowrap;margin:8px 0;letter-spacing:-.02em;unicode-bidi:plaintext}
+.status{font-weight:600}.status.ok{color:var(--bt)}.status.no{color:var(--gold)}
+.meter{padding:14px 22px 6px}
+.track{position:relative;height:14px;border-radius:7px;background:var(--line);margin:30px 0 24px}
+.fill{position:absolute;inset-block:0;inset-inline-start:0;border-radius:7px;background:var(--blue);transition:width .4s}
+.mark{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--gold);border-radius:2px}
+.mark span{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font-size:13px;color:var(--gold);white-space:nowrap;font-weight:600}
+.legend{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.legend b{color:var(--ink);unicode-bidi:plaintext}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 22px;border-top:1px solid var(--line)}
+td:last-child{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums;unicode-bidi:plaintext}
+tr.tot td{font-weight:600;border-top:2px solid var(--ink)}
+tr.neg td:last-child{color:var(--err)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;padding:16px 22px 20px}
+.btn{font-weight:600;font-size:15px;font-family:inherit;min-height:46px;padding:0 18px;border-radius:11px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.toast{font-size:13px;color:var(--mute);align-self:center}
+.sample{font-size:13px;color:var(--mute);margin:0 0 12px}
+h2.sec{font-size:clamp(24px,3vw,30px);margin:34px 0 14px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:0}
+.gloss div,.info section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.gloss dt{font-weight:700;color:var(--bt);font-size:17px}.gloss dd{margin:6px 0 0;font-size:15px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.info h3{font-size:18px;margin-bottom:6px}.info li{font-size:15px;margin:.35em 0}.info ul{padding-inline-start:1.1em;margin:0}
+.vault{background:var(--blue2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}.vault p{margin:0 0 6px;font-weight:600}
+.vrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.vrow input{flex:1 1 180px;text-align:start}
+.vmsg{font-size:13px;margin:6px 0 0;color:var(--mute)}.vmsg:empty{display:none}.vault[hidden]{display:none}
+.bar{display:none}
+footer{font-size:13px;color:var(--mute);text-align:center;padding:10px 16px 90px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static}
+.bar{display:flex;position:fixed;inset:auto 0 0 0;background:var(--blue);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));justify-content:space-between;align-items:center;gap:10px;z-index:5}
+.bar b{font-size:22px;white-space:nowrap;unicode-bidi:plaintext}.bar a{color:#fff;font-size:14px}}
+@media(max-width:600px){.row,.cols{grid-template-columns:minmax(0,1fr)}.cols{display:none}.row>input,.row>select{max-width:none;justify-self:stretch}.vd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}td{padding:7px 14px}.slip .top,.meter,.actions{padding-inline:14px}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4fd8">
+<meta name="description" content="Nisabi : calculez votre zakat simplement. نصابي : احسب زكاتك بسهولة. Nisabi: calculate your zakat easily.">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nisabi">
+</head>
+<body>
+<div class="nav"><div class="wrap">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b6ef5"/><stop offset="1" stop-color="#1739a8"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lg)"/><circle cx="20" cy="20" r="10.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="M20 9.5a10.5 10.5 0 0 1 10.5 10.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#fff"/></svg><span data-t="brand">Nisabi</span></div>
+<div class="langs" role="group" aria-label="Langue / Language / اللغة">
+<button type="button" data-l="fr" lang="fr">FR</button><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="ar" lang="ar">عربي</button></div>
+</div></div>
+
+<header class="hero"><div class="wrap"><h1 data-t="title"></h1><p data-t="intro"></p></div></header>
+
+<main><div class="wrap">
+<div class="grid">
+<form id="f" novalidate autocomplete="off">
+<div id="lock" class="vault" hidden><p data-t="unlock_t"></p><label for="upin" data-t="pin_l2"></label><div class="vrow"><input type="password" id="upin" autocomplete="current-password" maxlength="128"><button type="button" class="btn" id="unl" data-t="unlock"></button><button type="button" class="btn ghost" id="forget" data-t="forget"></button></div><p class="vmsg" id="umsg" role="status"></p></div>
+<p class="sample" data-t="sample"></p>
+
+<section class="step"><h2><i>1</i><span data-t="s1"></span></h2>
+<p class="note" data-t="date_note"></p><div class="cols"><span></span><span data-t="c_val"></span><span data-t="c_date"></span></div>
+<div class="row"><label for="cash"><span data-t="cash"></span><small data-t="cash_h"></small></label><div class="vd"><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="cash"><input type="date" class="dt" id="cash_d"></div><p class="msg"></p></div>
+<div class="row"><label for="sav"><span data-t="sav"></span><small data-t="sav_h"></small></label><div class="vd"><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="sav"><input type="date" class="dt" id="sav_d"></div><p class="msg"></p></div>
+<div class="row"><label for="inc"><span data-t="inc"></span><small data-t="inc_h"></small></label><div class="vd"><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="inc"><input type="date" class="dt" id="inc_d"></div><p class="msg"></p></div>
+<div class="row"><div><label for="gw" data-t="gold"></label><button type="button" class="q" data-d="carat" aria-expanded="false">?</button><small data-t="gold_h"></small></div>
+<div class="vd"><div class="pair"><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="gw"><select id="gk" aria-label="Carat"><option value="24">24 K</option><option value="22">22 K</option><option value="21">21 K</option><option value="18" selected>18 K</option></select></div><input type="date" class="dt" id="gw_d"></div><p class="msg"></p><p class="def" id="d-carat" hidden></p></div>
+<div class="row"><label for="sg"><span data-t="silver"></span><small data-t="silver_h"></small></label><div class="vd"><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="sg"><input type="date" class="dt" id="sg_d"></div><p class="msg"></p></div>
+<div class="row"><label for="stk"><span data-t="stk"></span><small data-t="stk_h"></small></label><div class="vd"><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="stk"><input type="date" class="dt" id="stk_d"></div><p class="msg"></p></div>
+<div class="row"><label for="trd"><span data-t="trd"></span><small data-t="trd_h"></small></label><div class="vd"><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="trd"><input type="date" class="dt" id="trd_d"></div><p class="msg"></p></div>
+<div class="row"><label for="rec"><span data-t="rec"></span><small data-t="rec_h"></small></label><div class="vd"><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="rec"><input type="date" class="dt" id="rec_d"></div><p class="msg"></p></div>
+</section>
+
+<section class="step"><h2><i>2</i><span data-t="s2"></span><button type="button" class="q" data-d="debt" aria-expanded="false">?</button></h2>
+<p class="def" id="d-debt" hidden></p>
+<div class="row"><label for="dbt"><span data-t="dbt"></span><small data-t="dbt_h"></small></label><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="dbt"><p class="msg"></p></div>
+<div class="row"><label for="bil"><span data-t="bil"></span><small data-t="bil_h"></small></label><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="bil"><p class="msg"></p></div>
+</section>
+
+<section class="step"><h2><i>3</i><span data-t="s3"></span></h2>
+<div class="row"><label for="cur" data-t="cur"></label><select id="cur">
+<option value="EUR">EUR €</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="CHF">CHF</option><option value="CAD">CAD</option><option value="TND">TND</option><option value="MAD">MAD</option><option value="DZD">DZD</option><option value="XOF">XOF</option><option value="SAR">SAR</option><option value="AED">AED</option></select></div>
+<div class="row"><label for="pg"><span data-t="pg"></span><small data-t="p_h"></small></label><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="pg"><p class="msg"></p></div>
+<div class="row"><label for="ps"><span data-t="ps"></span><small data-t="p_h"></small></label><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="ps"><p class="msg"></p></div>
+<p class="note" id="pnote"></p>
+<div class="lbl"><span data-t="basis"></span><button type="button" class="q" data-d="nisab" aria-expanded="false">?</button></div>
+<p class="def" id="d-nisab" hidden></p>
+<div class="seg"><label><input type="radio" name="basis" value="gold" checked><span data-t="b_gold"></span></label><label><input type="radio" name="basis" value="silver"><span data-t="b_silver"></span></label></div>
+<div class="lbl"><span data-t="hm"></span><button type="button" class="q" data-d="hawl" aria-expanded="false">?</button></div>
+<p class="def" id="d-hawl" hidden></p>
+<div class="seg"><label><input type="radio" name="hm" value="global" checked><span data-t="hm_g"></span></label><label><input type="radio" name="hm" value="asset"><span data-t="hm_a"></span></label></div>
+<details class="adv"><summary data-t="adv"></summary>
+<div class="lbl"><span data-t="cal"></span><button type="button" class="q" data-d="lunar" aria-expanded="false">?</button></div>
+<p class="def" id="d-lunar" hidden></p>
+<div class="seg"><label><input type="radio" name="cal" value="lunar" checked><span data-t="c_lunar"></span></label><label><input type="radio" name="cal" value="solar"><span data-t="c_solar"></span></label></div>
+<div class="row"><label for="stp"><span data-t="stp"></span><small data-t="stp_h"></small></label><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="stp"><p class="msg"></p></div>
+<div class="row"><label for="jw"><span data-t="jw"></span><small data-t="jw_h"></small></label><div class="vd"><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="jw"><input type="date" class="dt" id="jw_d"></div><p class="msg"></p></div>
+<label class="chk"><input type="checkbox" id="jwi"><span data-t="jwi"></span></label>
+<div class="row"><label for="oth"><span data-t="oth"></span></label><div class="vd"><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="oth"><input type="date" class="dt" id="oth_d"></div><p class="msg"></p></div>
+<label class="chk"><input type="checkbox" id="mem"><span data-t="mem"></span></label>
+<div id="pinbox" class="vault" hidden><label for="pin" data-t="pin_l"></label><div class="vrow"><input type="password" id="pin" autocomplete="new-password" maxlength="128"><button type="button" class="btn" id="pinok" data-t="pin_save"></button></div><p class="vmsg" id="pinmsg" role="status"></p></div>
+</details>
+</section>
+</form>
+
+<aside id="res" aria-live="polite"><div class="slip">
+<div class="top"><div class="k" data-t="due_l"></div><div class="amt" id="amt">0</div><div class="status" id="st"></div></div>
+<div class="meter"><div class="track"><div class="fill" id="fill"></div><div class="mark" id="mk"><span data-t="nis_w"></span></div></div>
+<div class="legend"><span><span data-t="net_l"></span> <b id="lnet"></b></span><span><span data-t="nis_l"></span> <b id="lnis"></b></span></div></div>
+<div class="meter hg"><div class="hgh"><span data-t="hg_t"></span><b id="hgd"></b></div><div class="track t2"><div class="fill" id="hfill"></div></div><div class="legend"><span id="hgs"></span><span id="hge"></span></div></div>
+<table><tbody id="tb"></tbody></table>
+<div class="actions"><button type="button" class="btn" id="copy" data-t="copy"></button><button type="button" class="btn ghost" id="clr" data-t="clr"></button><span class="toast" id="toast" role="status"></span></div>
+</div></aside>
+</div>
+
+<h2 class="sec" data-t="g_title"></h2>
+<dl class="gloss" id="gloss"></dl>
+
+<div class="info">
+<section><h3 data-t="how_t"></h3><ul data-li="how"></ul></section>
+<section><h3 data-t="sec_t"></h3><ul data-li="sec"></ul></section>
+<section><h3 data-t="warn_t"></h3><ul data-li="warn"></ul></section>
+</div>
+</div></main>
+<div class="bar" aria-hidden="true"><span data-t="due_l"></span><b id="bamt">0</b><a href="#res" data-t="bar_link"></a></div>
+<footer data-t="footer"></footer>
+
+<script>
+{
+'use strict';
+const T={
+fr:{brand:"Nisabi",doc:"Nisabi · Calcul de la zakat",title:"Calculez votre zakat en trois étapes",intro:"Indiquez ce que vous possédez et ce que vous devez. Le montant à verser s'affiche aussitôt. Tout reste sur votre appareil : aucun chiffre n'est envoyé.",sample:"Exemple pré-rempli. Cliquez sur « Tout effacer » pour saisir vos montants.",
+s1:"Ce que vous possédez",s2:"Ce que vous devez",s3:"Cours et réglages",
+cash:"Espèces et comptes courants",cash_h:"argent liquide, compte bancaire",sav:"Épargne",sav_h:"livrets, comptes épargne, dépôts",inc:"Revenus encore disponibles",inc_h:"salaire, loyers ou primes non dépensés",
+gold:"Or",gold_h:"poids en grammes et carat",silver:"Argent (métal)",silver_h:"poids en grammes",stk:"Actions, fonds, crypto",stk_h:"valeur actuelle",trd:"Marchandises à vendre",trd_h:"stock d'un commerce, prix de revente",rec:"Argent prêté",rec_h:"que vous êtes sûr de récupérer",
+dbt:"Dettes à rembourser cette année",dbt_h:"échéances de prêt des 12 prochains mois",bil:"Factures dues",bil_h:"loyer, impôts, factures non payés",
+cur:"Devise",pg:"Prix de l'or 24 carats",ps:"Prix de l'argent",p_h:"par gramme",pnote:"Cours du 6 décembre 2026 : or {g}, argent {s} par gramme (goldpricez.com). Modifiables à tout moment.",pnote2:"Saisissez le prix du jour par gramme en {c} (banque ou site de cotation).",
+basis:"Seuil (nissab) utilisé",b_gold:"Or : 85 g",b_silver:"Argent : 595 g",hawl_l:"J'ai possédé ce montant pendant une année lunaire complète (hawl)",
+adv:"Options avancées",cal:"Calendrier",c_lunar:"Année lunaire : 2,5 %",c_solar:"Année solaire : 2,577 %",stp:"Part soumise des placements (%)",stp_h:"100 % par défaut ; 25 à 30 % selon certains savants pour des actions gardées longtemps",jw:"Bijoux en or portés régulièrement",jw_h:"grammes, 18 carats",jwi:"Les inclure (avis hanafite ; la majorité des autres écoles les exemptent)",oth:"Autres biens soumis à la zakat",mem:"Mémoriser mes saisies sur cet appareil uniquement",
+due_l:"Zakat à verser",net_l:"Patrimoine net :",nis_l:"Nissab :",nis_w:"Nissab",copy:"Copier le résumé",clr:"Tout effacer",cleared:"Montants effacés.",copied:"Copié.",copyno:"Copie refusée par le navigateur.",
+st_bad:"Corrigez les champs en rouge.",st_price:"Indiquez le prix {m} pour fixer le nissab.",m_gold:"de l'or",m_silver:"de l'argent",st_below:"En dessous du nissab : pas de zakat due.",st_hawl:"Nissab atteint, mais l'année (hawl) n'est pas écoulée.",st_ok:"Zakat due : {r} % de votre patrimoine net.",
+r_none:"Aucun bien saisi.",r_gross:"Total des biens",r_debts:"Dettes déduites",r_net:"Patrimoine net",r_zakat:"Zakat ({r} %)",toset:"à renseigner",
+k_cash:"Liquidités",k_sav:"Épargne",k_inc:"Revenus disponibles",k_gold:"Or",k_jw:"Bijoux portés",k_silver:"Argent",k_stk:"Placements",k_trd:"Marchandises",k_rec:"Argent prêté",k_oth:"Autres biens",
+err_num:"Entrez un nombre positif, par exemple 1250,50.",err_max:"Montant trop élevé, vérifiez.",err_pct:"Entre 0 et 100.",
+sum_t:"Résumé zakat",sum_n:"Calcul indicatif, à confirmer auprès d'un savant pour les cas particuliers.",n_gold:"85 g d'or",n_silver:"595 g d'argent",
+g_title:"Les mots à connaître",
+g:[["Zakat","Aumône obligatoire, l'un des cinq piliers de l'islam : une part de votre patrimoine (2,5 %) versée chaque année aux personnes qui y ont droit."],["Nissab","Seuil minimum de richesse à partir duquel la zakat devient obligatoire. Il équivaut à 85 g d'or ou à 595 g d'argent. En dessous, rien n'est dû."],["Hawl","Durée d'une année lunaire (environ 354 jours) pendant laquelle votre patrimoine doit rester au-dessus du nissab pour que la zakat soit due."],["Carat","Mesure de la pureté de l'or. 24 carats = or pur ; un bijou de 18 carats contient 18/24, soit 75 % d'or."],["Dettes déductibles","Sommes que vous devez payer prochainement (échéances de l'année, factures). Elles sont retirées de vos biens avant le calcul."],["Année lunaire ou solaire","La zakat se compte en année lunaire (2,5 %). Si vous utilisez l'année solaire, plus longue de 11 jours, le taux devient 2,577 %."]],
+how_t:"Comment le calcul fonctionne",how:["Total des biens moins les dettes = patrimoine net.","Si le patrimoine net atteint le nissab et que le hawl est écoulé, la zakat vaut 2,5 % du patrimoine net.","Le nissab argent, plus bas, est souvent recommandé pour un patrimoine mixte ; le nissab or est aussi largement retenu."],
+sec_t:"Sécurité et confidentialité",sec:["Calcul entièrement dans votre navigateur : aucun serveur, aucun traceur, connexions sortantes bloquées par la page.","Chaque saisie est vérifiée : nombres positifs, virgule ou point acceptés, plafond anti-erreur.","Rien n'est conservé, sauf si vous cochez « Mémoriser » ; « Tout effacer » supprime aussi cette copie."],
+warn_t:"À savoir",warn:["Les règles varient selon les écoles (bijoux, actions, dettes, choix du nissab). Ce résultat est indicatif.","Non couverts : zakat agricole, bétail, zakat al-fitr.","Pour un cas particulier, consultez un savant ou un organisme de zakat de confiance."],
+bar_link:"Détail",footer:"Outil indicatif. Aucune donnée ne quitte votre appareil."},
+en:{brand:"Nisabi",doc:"Nisabi · Zakat calculator",title:"Work out your zakat in three steps",intro:"Enter what you own and what you owe. The amount to pay appears instantly. Everything stays on your device: no figure is ever sent.",sample:"Sample values shown. Click “Clear all” to enter your own.",
+s1:"What you own",s2:"What you owe",s3:"Prices and settings",
+cash:"Cash and current accounts",cash_h:"cash in hand, bank account",sav:"Savings",sav_h:"savings accounts, deposits",inc:"Income still available",inc_h:"unspent salary, rent or bonuses",
+gold:"Gold",gold_h:"weight in grams and carat",silver:"Silver (metal)",silver_h:"weight in grams",stk:"Shares, funds, crypto",stk_h:"current value",trd:"Goods for sale",trd_h:"business stock, at resale price",rec:"Money lent",rec_h:"that you are sure to get back",
+dbt:"Debts due this year",dbt_h:"loan repayments in the next 12 months",bil:"Bills due",bil_h:"unpaid rent, taxes, bills",
+cur:"Currency",pg:"Price of 24-carat gold",ps:"Price of silver",p_h:"per gram",pnote:"Prices on 6 December 2026: gold {g}, silver {s} per gram (goldpricez.com). You can edit them anytime.",pnote2:"Enter today's price per gram in {c} (from your bank or a pricing site).",
+basis:"Threshold (nisab) used",b_gold:"Gold: 85 g",b_silver:"Silver: 595 g",hawl_l:"I have held this amount for a full lunar year (hawl)",
+adv:"Advanced options",cal:"Calendar",c_lunar:"Lunar year: 2.5%",c_solar:"Solar year: 2.577%",stp:"Zakatable share of investments (%)",stp_h:"100% by default; some scholars use 25–30% for long-held shares",jw:"Gold jewellery worn regularly",jw_h:"grams, 18 carat",jwi:"Include it (Hanafi view; most other schools exempt it)",oth:"Other zakatable assets",mem:"Remember my entries on this device only",
+due_l:"Zakat to pay",net_l:"Net wealth:",nis_l:"Nisab:",nis_w:"Nisab",copy:"Copy summary",clr:"Clear all",cleared:"Amounts cleared.",copied:"Copied.",copyno:"The browser refused to copy.",
+st_bad:"Fix the fields marked in red.",st_price:"Enter the price of {m} to set the nisab.",m_gold:"gold",m_silver:"silver",st_below:"Below the nisab: no zakat due.",st_hawl:"Nisab reached, but the year (hawl) has not passed yet.",st_ok:"Zakat due: {r}% of your net wealth.",
+r_none:"No assets entered.",r_gross:"Total assets",r_debts:"Debts deducted",r_net:"Net wealth",r_zakat:"Zakat ({r}%)",toset:"to be entered",
+k_cash:"Cash",k_sav:"Savings",k_inc:"Available income",k_gold:"Gold",k_jw:"Jewellery worn",k_silver:"Silver",k_stk:"Investments",k_trd:"Goods",k_rec:"Money lent",k_oth:"Other assets",
+err_num:"Enter a positive number, for example 1250.50.",err_max:"Amount too large, please check.",err_pct:"Between 0 and 100.",
+sum_t:"Zakat summary",sum_n:"Indicative calculation; ask a scholar about special cases.",n_gold:"85 g of gold",n_silver:"595 g of silver",
+g_title:"Key terms",
+g:[["Zakat","Obligatory almsgiving, one of the five pillars of Islam: a share of your wealth (2.5%) given each year to those entitled to it."],["Nisab","The minimum wealth from which zakat becomes obligatory, equal to 85 g of gold or 595 g of silver. Below it, nothing is due."],["Hawl","One lunar year (about 354 days) during which your wealth must stay above the nisab for zakat to be due."],["Carat","A measure of gold purity. 24 carat is pure gold; 18-carat jewellery is 18/24, or 75%, gold."],["Deductible debts","Amounts you must pay soon (this year's instalments, bills). They are subtracted from your assets before the calculation."],["Lunar or solar year","Zakat is counted over a lunar year (2.5%). If you use the solar year, 11 days longer, the rate becomes 2.577%."]],
+how_t:"How the calculation works",how:["Total assets minus debts = net wealth.","If net wealth reaches the nisab and the hawl has passed, zakat is 2.5% of net wealth.","The lower silver nisab is often recommended for mixed wealth; the gold nisab is also widely used."],
+sec_t:"Security and privacy",sec:["Calculated entirely in your browser: no server, no trackers, outgoing connections blocked by the page.","Every entry is checked: positive numbers only, comma or point accepted, with an upper limit.","Nothing is kept unless you tick “Remember”; “Clear all” also deletes that copy."],
+warn_t:"Good to know",warn:["Rules differ between schools (jewellery, shares, debts, choice of nisab). This result is indicative.","Not covered: agricultural zakat, livestock, zakat al-fitr.","For a special case, ask a scholar or a trusted zakat organisation."],
+bar_link:"Details",footer:"Indicative tool. No data leaves your device."},
+ar:{brand:"نصابي",doc:"نصابي · حاسبة الزكاة",title:"احسب زكاتك في ثلاث خطوات",intro:"أدخل ما تملكه وما عليك من ديون، فيظهر مبلغ الزكاة فورًا. كل شيء يبقى على جهازك ولا يُرسل أي رقم.",sample:"أمثلة معبأة مسبقًا. اضغط «مسح الكل» لإدخال مبالغك.",
+s1:"ما تملكه",s2:"ما عليك",s3:"الأسعار والإعدادات",
+cash:"النقود والحسابات الجارية",cash_h:"نقد في اليد، حساب بنكي",sav:"المدخرات",sav_h:"حسابات التوفير والودائع",inc:"الدخل المتبقي",inc_h:"راتب أو إيجار أو مكافآت لم تُنفق",
+gold:"الذهب",gold_h:"الوزن بالغرام والعيار",silver:"الفضة",silver_h:"الوزن بالغرام",stk:"أسهم وصناديق وعملات رقمية",stk_h:"القيمة الحالية",trd:"عروض التجارة",trd_h:"بضاعة للبيع، بسعر البيع",rec:"ديون لك على الآخرين",rec_h:"مرجوّة السداد",
+dbt:"ديون مستحقة هذا العام",dbt_h:"أقساط القروض في الأشهر الاثني عشر القادمة",bil:"فواتير مستحقة",bil_h:"إيجار وضرائب وفواتير غير مدفوعة",
+cur:"العملة",pg:"سعر الذهب عيار 24",ps:"سعر الفضة",p_h:"للغرام الواحد",pnote:"أسعار 6 ديسمبر 2026: الذهب {g}، الفضة {s} للغرام (goldpricez.com). يمكنك تعديلها في أي وقت.",pnote2:"أدخل سعر اليوم للغرام بعملة {c} (من البنك أو موقع أسعار).",
+basis:"النصاب المعتمد",b_gold:"الذهب: 85 غ",b_silver:"الفضة: 595 غ",hawl_l:"مضى على امتلاكي هذا المبلغ عام هجري كامل (الحول)",
+adv:"خيارات متقدمة",cal:"التقويم",c_lunar:"السنة الهجرية: 2.5٪",c_solar:"السنة الشمسية: 2.577٪",stp:"النسبة الخاضعة من الاستثمارات (٪)",stp_h:"100٪ افتراضيًا؛ يعتمد بعض العلماء 25 إلى 30٪ للأسهم طويلة الأجل",jw:"حُليّ ذهبية تُلبس عادةً",jw_h:"بالغرام، عيار 18",jwi:"احتسابها (رأي الحنفية؛ وأغلب المذاهب الأخرى تعفيها)",oth:"أموال زكوية أخرى",mem:"حفظ إدخالاتي على هذا الجهاز فقط",
+due_l:"الزكاة الواجبة",net_l:"صافي الثروة:",nis_l:"النصاب:",nis_w:"النصاب",copy:"نسخ الملخص",clr:"مسح الكل",cleared:"تم مسح المبالغ.",copied:"تم النسخ.",copyno:"رفض المتصفح النسخ.",
+st_bad:"صحّح الحقول المعلّمة بالأحمر.",st_price:"أدخل سعر {m} لتحديد النصاب.",m_gold:"الذهب",m_silver:"الفضة",st_below:"دون النصاب: لا زكاة واجبة.",st_hawl:"بلغت النصاب، لكن الحول لم يكتمل بعد.",st_ok:"الزكاة الواجبة: {r}٪ من صافي ثروتك.",
+r_none:"لم تُدخل أي أموال.",r_gross:"مجموع الأموال",r_debts:"الديون المخصومة",r_net:"صافي الثروة",r_zakat:"الزكاة ({r}٪)",toset:"يُرجى الإدخال",
+k_cash:"النقود",k_sav:"المدخرات",k_inc:"الدخل المتبقي",k_gold:"الذهب",k_jw:"الحُليّ الملبوسة",k_silver:"الفضة",k_stk:"الاستثمارات",k_trd:"عروض التجارة",k_rec:"ديون لك",k_oth:"أموال أخرى",
+err_num:"أدخل رقمًا موجبًا، مثل 1250.50.",err_max:"المبلغ كبير جدًا، يُرجى التحقق.",err_pct:"بين 0 و100.",
+sum_t:"ملخص الزكاة",sum_n:"حساب تقريبي؛ استشر عالمًا في الحالات الخاصة.",n_gold:"85 غ ذهب",n_silver:"595 غ فضة",
+g_title:"مصطلحات مهمة",
+g:[["الزكاة","فريضة مالية وركن من أركان الإسلام الخمسة: جزء من مالك (2.5٪) يُدفع كل عام لمستحقيه."],["النصاب","الحد الأدنى من المال الذي تجب فيه الزكاة، ويعادل 85 غرامًا من الذهب أو 595 غرامًا من الفضة. ما دونه لا زكاة فيه."],["الحول","مرور عام هجري (نحو 354 يومًا) يبقى فيه مالك فوق النصاب حتى تجب الزكاة."],["العيار","مقياس نقاء الذهب. عيار 24 ذهب خالص، وحُليّ عيار 18 فيها 18 من 24، أي 75٪ ذهب."],["الديون المخصومة","مبالغ عليك دفعها قريبًا (أقساط العام، الفواتير). تُطرح من أموالك قبل الحساب."],["السنة الهجرية أو الشمسية","تُحسب الزكاة على السنة الهجرية (2.5٪). إن اعتمدت السنة الشمسية، وهي أطول بـ11 يومًا، تصبح النسبة 2.577٪."]],
+how_t:"طريقة الحساب",how:["مجموع الأموال ناقص الديون = صافي الثروة.","إذا بلغ صافي الثروة النصاب ومضى الحول، فالزكاة 2.5٪ من صافي الثروة.","يُنصح غالبًا بنصاب الفضة الأدنى للأموال المختلطة، ونصاب الذهب معتمد أيضًا على نطاق واسع."],
+sec_t:"الأمان والخصوصية",sec:["الحساب يتم بالكامل في متصفحك: لا خادم ولا أدوات تتبع، والاتصالات الخارجية محظورة.","يُتحقق من كل إدخال: أرقام موجبة فقط، مع قبول الفاصلة أو النقطة وحد أقصى.","لا يُحفظ شيء إلا إذا اخترت «حفظ»، و«مسح الكل» يحذف هذه النسخة أيضًا."],
+warn_t:"تنبيه",warn:["تختلف الأحكام بين المذاهب (الحُليّ، الأسهم، الديون، اختيار النصاب). هذه النتيجة تقريبية.","غير مشمول: زكاة الزروع والأنعام وزكاة الفطر.","في الحالات الخاصة استشر عالمًا أو هيئة زكاة موثوقة."],
+bar_link:"التفاصيل",footer:"أداة تقريبية. لا تغادر أي بيانات جهازك."}};
+const X={
+fr:{c_val:"Valeur",c_date:"Depuis le",date_note:"Pour chaque bien, indiquez depuis quand vous le possédez (achat, réception). Sans date, il est considéré comme détenu depuis plus d'un an.",since:"Date d'acquisition",err_date:"Date invalide ou dans le futur.",
+hm:"Calcul du hawl",hm_g:"Global : un an après que le total a atteint le nissab",hm_a:"Par bien : chaque bien doit avoir un an",
+hg_t:"Hawl",hg_none:"pas encore commencé",hg_days:"{a} / {b} jours",hg_from:"Début : {d}",hg_to:"Échéance : {d}",hg_done:"accompli",
+st_short:"Il vous manque {x} pour atteindre le nissab.",st_wait:"Nissab atteint. La zakat sera due le {d}, dans {n}. Estimation : {z}.",st_ok:"Zakat due depuis le {d} : {r} % de votre patrimoine net.",st_wait_a:"Vos biens ayant un an n'atteignent pas encore le nissab. La zakat sera due le {d}, dans {n}. Estimation : {z}.",st_never:"Même avec le temps, vos biens restent sous le nissab.",
+pend:"hawl le {d}",sum_due:"Échéance du hawl",
+hawl_d:"Durée d'une année lunaire (354 jours) pendant laquelle votre patrimoine doit rester au-dessus du nissab. En mode global (avis majoritaire), le hawl commence le jour où le total de vos biens atteint le nissab, et tout ce que vous possédez à l'échéance est soumis. En mode par bien, chaque bien doit avoir été détenu un an pour être compté."},
+en:{c_val:"Value",c_date:"Held since",date_note:"For each asset, enter when you got it (purchase, receipt). With no date, it is treated as held for more than a year.",since:"Acquisition date",err_date:"Invalid or future date.",
+hm:"Hawl calculation",hm_g:"Overall: one year after your total reached the nisab",hm_a:"Per asset: each asset must be a year old",
+hg_t:"Hawl",hg_none:"not started yet",hg_days:"{a} / {b} days",hg_from:"Start: {d}",hg_to:"Due: {d}",hg_done:"complete",
+st_short:"You need {x} more to reach the nisab.",st_wait:"Nisab reached. Zakat will be due on {d}, in {n}. Estimate: {z}.",st_ok:"Zakat due since {d}: {r}% of your net wealth.",st_wait_a:"Your year-old assets do not reach the nisab yet. Zakat will be due on {d}, in {n}. Estimate: {z}.",st_never:"Even over time, your assets stay below the nisab.",
+pend:"hawl on {d}",sum_due:"Hawl due date",
+hawl_d:"One lunar year (354 days) during which your wealth must stay above the nisab. In overall mode (majority view), the hawl starts on the day your total reaches the nisab, and everything you own on the due date counts. In per-asset mode, each asset must have been held for a year to count."},
+ar:{c_val:"القيمة",c_date:"منذ تاريخ",date_note:"لكل مال، أدخل تاريخ امتلاكه (شراء أو استلام). إن لم تُدخل تاريخًا يُعتبر مملوكًا منذ أكثر من عام.",since:"تاريخ الامتلاك",err_date:"تاريخ غير صالح أو في المستقبل.",
+hm:"طريقة حساب الحول",hm_g:"إجمالي: عام بعد بلوغ المجموع النصاب",hm_a:"لكل مال: يجب أن يمضي عام على كل مال",
+hg_t:"الحول",hg_none:"لم يبدأ بعد",hg_days:"{a} / {b} يومًا",hg_from:"البداية: {d}",hg_to:"الاستحقاق: {d}",hg_done:"مكتمل",
+st_short:"ينقصك {x} لبلوغ النصاب.",st_wait:"بلغت النصاب. تجب الزكاة في {d}، بعد {n}. التقدير: {z}.",st_ok:"الزكاة واجبة منذ {d}: {r}٪ من صافي ثروتك.",st_wait_a:"أموالك التي مضى عليها عام لم تبلغ النصاب بعد. تجب الزكاة في {d}، بعد {n}. التقدير: {z}.",st_never:"حتى مع مرور الوقت، تبقى أموالك دون النصاب.",
+pend:"الحول في {d}",sum_due:"موعد الحول",
+hawl_d:"عام هجري (354 يومًا) يبقى فيه مالك فوق النصاب. في الطريقة الإجمالية (رأي الجمهور) يبدأ الحول يوم بلوغ مجموع أموالك النصاب، وتُزكّى كل أموالك عند تمامه. وفي طريقة كل مال على حدة، يجب أن يمضي عام على كل مال ليُحتسب."}};
+for(const l in X){Object.assign(T[l],X[l]);T[l].g[2][1]=X[l].hawl_d}
+const Y={
+fr:{mem:"Mémoriser mes saisies sur cet appareil, chiffrées avec un code personnel",pin_l:"Choisissez un code personnel (6 caractères minimum)",pin_l2:"Code personnel",pin_save:"Activer",pin_ok:"Saisies chiffrées et mémorisées sur cet appareil.",pin_short:"6 caractères minimum.",unlock_t:"Des saisies chiffrées sont mémorisées sur cet appareil.",unlock:"Déverrouiller",forget:"Supprimer ces données",bad_pin:"Code incorrect.",wait:"Trop d'essais. Patientez {n} s.",no_crypto:"Mémorisation chiffrée indisponible dans ce navigateur.",unlocked:"Saisies déverrouillées.",working:"Chiffrement…",
+sec:["Aucune ressource externe : ni police, ni script, ni traceur. La politique de sécurité (CSP) n'autorise que le code de la page, vérifié par empreinte SHA-256, et bloque toute connexion sortante.","Chaque saisie est validée (nombres positifs, dates passées, plafond) et l'affichage n'insère jamais de HTML brut (Trusted Types imposé) : aucune injection possible.","La mémorisation est facultative et chiffrée (AES-256-GCM, clé dérivée de votre code par PBKDF2-SHA-256, 600 000 itérations). Sans le code, les données sont illisibles ; « Tout effacer » les supprime."]},
+en:{mem:"Remember my entries on this device, encrypted with a personal code",pin_l:"Choose a personal code (at least 6 characters)",pin_l2:"Personal code",pin_save:"Turn on",pin_ok:"Entries encrypted and saved on this device.",pin_short:"At least 6 characters.",unlock_t:"Encrypted entries are saved on this device.",unlock:"Unlock",forget:"Delete this data",bad_pin:"Wrong code.",wait:"Too many attempts. Wait {n} s.",no_crypto:"Encrypted saving is not available in this browser.",unlocked:"Entries unlocked.",working:"Encrypting…",
+sec:["No external resources: no fonts, scripts or trackers. The security policy (CSP) only allows the page's own code, checked by SHA-256 hash, and blocks every outgoing connection.","Every entry is validated (positive numbers, past dates, upper limit) and the display never inserts raw HTML (Trusted Types enforced): no injection is possible.","Saving is optional and encrypted (AES-256-GCM, key derived from your code with PBKDF2-SHA-256, 600,000 iterations). Without the code the data is unreadable; “Clear all” deletes it."]},
+ar:{mem:"حفظ إدخالاتي على هذا الجهاز مشفّرة برمز شخصي",pin_l:"اختر رمزًا شخصيًا (6 أحرف على الأقل)",pin_l2:"الرمز الشخصي",pin_save:"تفعيل",pin_ok:"تم تشفير الإدخالات وحفظها على هذا الجهاز.",pin_short:"6 أحرف على الأقل.",unlock_t:"توجد إدخالات مشفّرة محفوظة على هذا الجهاز.",unlock:"فتح",forget:"حذف هذه البيانات",bad_pin:"رمز غير صحيح.",wait:"محاولات كثيرة. انتظر {n} ث.",no_crypto:"الحفظ المشفّر غير متاح في هذا المتصفح.",unlocked:"تم فتح الإدخالات.",working:"جارٍ التشفير…",
+sec:["لا موارد خارجية: لا خطوط ولا سكربتات ولا أدوات تتبع. سياسة الأمان (CSP) لا تسمح إلا بشيفرة الصفحة نفسها، المتحقق منها ببصمة SHA-256، وتحظر أي اتصال خارجي.","يُتحقق من كل إدخال (أرقام موجبة، تواريخ ماضية، حد أقصى) ولا يُدرج العرض أي HTML خام (Trusted Types مفروضة): لا مجال للحقن.","الحفظ اختياري ومشفّر (AES-256-GCM، مفتاح مشتق من رمزك عبر PBKDF2-SHA-256 بـ600,000 تكرار). بدون الرمز تبقى البيانات غير مقروءة، و«مسح الكل» يحذفها."]}};
+for(const l in Y)Object.assign(T[l],Y[l]);
+const LOC={fr:"fr-FR",en:"en-GB",ar:"ar-u-nu-latn"};
+const $=id=>document.getElementById(id);
+const NUM=['pg','ps','cash','sav','inc','gw','sg','stk','trd','rec','dbt','bil','stp','jw','oth'];
+const DATED=['cash','sav','inc','gw','sg','stk','trd','rec','jw','oth'];
+const PRICES={EUR:[112.70,1.37],USD:[122.03,1.49]};
+const SAMPLE={pg:'112.70',ps:'1.37',cash:'3200',sav:'12500',inc:'1800',gw:'40',sg:'',stk:'6000',trd:'',rec:'500',dbt:'2400',bil:'650',stp:'',jw:'',oth:''};
+const SDATE={sav:'2025-03-10',inc:'2026-11-28',gw:'2024-06-01',stk:'2026-05-15'};
+const MAX=1e13,LKEY='zakat-lang',DAY=864e5;
+const DEF={carat:3,debt:4,nisab:1,hawl:2,lunar:5};
+let L='fr',money;
+const t=(k,v)=>{let s=T[L][k];if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const pct=r=>(r*100).toLocaleString(LOC[L],{maximumFractionDigits:3});
+const fd=d=>d.toLocaleDateString(LOC[L],{day:'numeric',month:'long',year:'numeric'});
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const dw=n=>{const x=n.toLocaleString(LOC[L]);return L==='fr'?x+(n>1?' jours':' jour'):L==='en'?x+(n>1?' days':' day'):(n===1?'يوم واحد':n===2?'يومين':n<=10?x+' أيام':x+' يومًا')};
+const diffDays=(a,b)=>Math.round((b-a)/DAY);
+function ls(){try{return window.localStorage}catch(e){return null}}
+
+// Validation stricte ; accepte chiffres arabes, espaces, virgule ou point.
+function toNum(raw){
+  let s=raw.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/٫/g,'.').replace(/٬/g,',').replace(/[\s  ']/g,'');
+  if(s.includes(',')&&s.includes('.')){s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}
+  else if(s.includes(',')){s=(L!=='fr'&&/^\d{1,3}(,\d{3})+$/.test(s))?s.replace(/,/g,''):s.replace(',','.')}
+  return /^\d+(\.\d{1,4})?$/.test(s)?Number(s):NaN;
+}
+function parseNum(id){
+  const raw=$(id).value.trim();if(!raw)return {v:0,err:''};
+  const v=toNum(raw);
+  if(isNaN(v))return {v:0,err:t('err_num')};
+  if(v>MAX)return {v:0,err:t('err_max')};
+  if(id==='stp'&&v>100)return {v:0,err:t('err_pct')};
+  return {v,err:''};
+}
+function parseDate(id){
+  const el=$(id+'_d');if(!el||!el.value)return {d:null,err:''};
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(el.value);
+  if(!m)return {d:null,err:t('err_date')};
+  const d=new Date(+m[1],+m[2]-1,+m[3]);
+  if(isNaN(d)||d>today()||+m[1]<1900)return {d:null,err:t('err_date')};
+  return {d,err:''};
+}
+const radio=n=>document.querySelector('input[name='+n+']:checked').value;
+
+function compute(){
+  const r={},dt={};let bad=false;
+  for(const id of NUM){
+    const p=parseNum(id),q=DATED.includes(id)?parseDate(id):{d:null,err:''},err=p.err||q.err;
+    r[id]=p.v;dt[id]=q.d;if(err)bad=true;
+    $(id).setAttribute('aria-invalid',p.err?'true':'false');
+    const de=$(id+'_d');if(de)de.setAttribute('aria-invalid',q.err?'true':'false');
+    $(id).closest('.row').querySelector('.msg').textContent=err;
+  }
+  const stp=$('stp').value.trim()===''?100:r.stp,g=r.pg,s=r.ps,items=[];
+  const add=(k,v,id)=>{if(v>0)items.push({k,v,d:dt[id]})};
+  add('k_cash',r.cash,'cash');add('k_sav',r.sav,'sav');add('k_inc',r.inc,'inc');
+  add('k_gold',g*r.gw*Number($('gk').value)/24,'gw');
+  add('k_jw',$('jwi').checked?g*r.jw*18/24:0,'jw');
+  add('k_silver',s*r.sg,'sg');add('k_stk',r.stk*stp/100,'stk');add('k_trd',r.trd,'trd');add('k_rec',r.rec,'rec');add('k_oth',r.oth,'oth');
+  const solar=radio('cal')==='solar',H=solar?365:354,rate=solar?0.02577:0.025,now=today();
+  const old=addDays(now,-H-1);
+  for(const it of items){it.start=it.d||old;it.mat=addDays(it.start,H);it.ok=it.mat<=now}
+  const gross=items.reduce((a,b)=>a+b.v,0),debts=r.dbt+r.bil,net=Math.max(0,gross-debts);
+  const basis=radio('basis'),mode=radio('hm');
+  const nis=basis==='gold'?85*g:595*s,priceOk=basis==='gold'?g>0:s>0;
+  let start=null,dueDate=null,base=0;
+  if(priceOk&&net>0&&net>=nis){
+    if(mode==='global'){
+      // le hawl démarre au jour où le cumul (par date d'acquisition) moins les dettes atteint le nissab
+      let cum=0;for(const it of [...items].sort((a,b)=>a.start-b.start)){cum+=it.v;if(cum-debts>=nis){start=it.start;break}}
+      dueDate=addDays(start,H);base=net;
+    }else{
+      // chaque bien compte une fois son propre hawl accompli
+      let cum=0;for(const it of [...items].sort((a,b)=>a.mat-b.mat)){cum+=it.v;if(cum-debts>=nis){dueDate=it.mat;break}}
+      start=addDays(dueDate,-H);
+      base=Math.max(0,items.filter(i=>i.ok).reduce((a,b)=>a+b.v,0)-debts);
+    }
+  }
+  if(bad){start=null;dueDate=null}
+  const isDue=!!dueDate&&dueDate<=now;
+  const due=isDue?base*rate:0,est=net*rate;
+  return {items,gross,debts,net,nis,rate,due,est,priceOk,bad,basis,mode,H,start,dueDate,isDue,now};
+}
+
+function render(){
+  const c=compute(),f=v=>money.format(v),st=$('st');
+  $('amt').textContent=c.bad?'—':f(c.due);$('bamt').textContent=c.bad?'—':f(c.due);
+  let cls='no',msg;
+  if(c.bad)msg=t('st_bad');
+  else if(!c.priceOk)msg=t('st_price',{m:t(c.basis==='gold'?'m_gold':'m_silver')});
+  else if(c.net===0||c.net<c.nis)msg=t('st_short',{x:f(c.nis-c.net)});
+  else if(!c.isDue){const n=diffDays(c.now,c.dueDate);msg=t(c.mode==='asset'?'st_wait_a':'st_wait',{d:fd(c.dueDate),n:dw(n),z:f(c.est)})}
+  else{msg=t('st_ok',{d:fd(c.dueDate),r:pct(c.rate)});cls='ok'}
+  st.textContent=msg;st.className='status '+cls;
+  const scale=Math.max(c.net,c.nis)*1.15||1;
+  $('fill').style.width=(c.net/scale*100)+'%';
+  $('mk').style.insetInlineStart=Math.min(c.nis/scale*100,90)+'%';
+  $('lnet').textContent=f(c.net);$('lnis').textContent=c.priceOk?f(c.nis):t('toset');
+  // jauge du hawl
+  const hf=$('hfill');
+  if(c.start&&c.dueDate){
+    const el=Math.max(0,Math.min(c.H,diffDays(c.start,c.now)));
+    hf.style.width=(el/c.H*100)+'%';hf.className='fill'+(c.isDue?' done':'');
+    $('hgd').textContent=c.isDue?t('hg_done'):t('hg_days',{a:el.toLocaleString(LOC[L]),b:c.H.toLocaleString(LOC[L])});
+    $('hgs').textContent=t('hg_from',{d:fd(c.start)});$('hge').textContent=t('hg_to',{d:fd(c.dueDate)});
+  }else{hf.style.width='0%';$('hgd').textContent=t('hg_none');$('hgs').textContent='';$('hge').textContent=''}
+  const row=(cls,a,b)=>{const tr=mk('tr',cls),t1=mk('td'),t2=mk('td');t1.append(...[].concat(a));t2.append(...[].concat(b));tr.append(t1,t2);return tr};
+  const rows=c.items.map(it=>row('',[t(it.k),...(c.mode==='asset'&&!it.ok?[mk('span','pend',t('pend',{d:fd(it.mat)}))]:[])],f(it.v)));
+  if(!rows.length){const tr=mk('tr'),td=mk('td','',t('r_none'));td.colSpan=2;tr.append(td);rows.push(tr)}
+  rows.push(row('tot',t('r_gross'),f(c.gross)));
+  if(c.debts>0)rows.push(row('neg',t('r_debts'),'− '+f(c.debts)));
+  rows.push(row('tot',t('r_net'),f(c.net)));
+  rows.push(row('',t('r_zakat',{r:pct(c.rate)}),mk('b','',f(c.due))));
+  $('tb').replaceChildren(...rows);save();
+}
+
+function setCur(reset){
+  const c=$('cur').value,p=PRICES[c];
+  money=new Intl.NumberFormat(LOC[L],{style:'currency',currency:c,maximumFractionDigits:c==='XOF'?0:2});
+  if(reset){$('pg').value=p?p[0].toFixed(2):'';$('ps').value=p?p[1].toFixed(2):''}
+  $('pnote').textContent=p?t('pnote',{g:money.format(p[0]),s:money.format(p[1])}):t('pnote2',{c});
+}
+function setLang(l){
+  if(!T[l])l='fr';L=l;
+  document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+  document.title=t('doc');
+  for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
+  for(const el of document.querySelectorAll('[data-li]'))el.replaceChildren(...T[l][el.dataset.li].map(x=>mk('li','',x)));
+  $('gloss').replaceChildren(...T[l].g.map(([a,b])=>{const d=mk('div');d.append(mk('dt','',a),mk('dd','',b));return d}));
+  for(const k in DEF)$('d-'+k).textContent=T[l].g[DEF[k]][1];
+  for(const b of document.querySelectorAll('.langs button'))b.setAttribute('aria-pressed',b.dataset.l===l?'true':'false');
+  for(const b of document.querySelectorAll('.q'))b.setAttribute('aria-label',T[l].g[DEF[b.dataset.d]][0]);
+  for(const id of DATED)$(id+'_d').setAttribute('aria-label',t('since'));
+  const s=ls();try{s&&s.setItem(LKEY,l)}catch(e){}
+  setCur(false);render();
+}
+// Coffre local chiffré : AES-256-GCM, clé PBKDF2-SHA-256 (600 000 itérations), non extractible, gardée en mémoire seulement.
+const VKEY='zakat-vault-v1',OLD=['zakat-calc-v2','zakat-calc-v3'],ITER=600000;
+const CR=(window.crypto&&crypto.subtle)?crypto.subtle:null;
+let vkey=null,vsalt=null,stimer=0,fails=0,lockUntil=0;
+const b64=u=>{let x='';for(const c of new Uint8Array(u))x+=String.fromCharCode(c);return btoa(x)};
+const ub64=v=>Uint8Array.from(atob(String(v)),c=>c.charCodeAt(0));
+async function derive(pin,salt){const base=await CR.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return CR.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+function snapshot(){
+  const d={cur:$('cur').value,gk:$('gk').value,basis:radio('basis'),cal:radio('cal'),hm:radio('hm'),jwi:$('jwi').checked,dates:{}};
+  for(const id of NUM)d[id]=$(id).value.slice(0,40);
+  for(const id of DATED)d.dates[id]=$(id+'_d').value.slice(0,10);
+  return JSON.stringify(d);
+}
+async function persist(){
+  const s=ls();if(!s||!vkey)return;
+  try{const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=await CR.encrypt({name:'AES-GCM',iv},vkey,new TextEncoder().encode(snapshot()));
+    s.setItem(VKEY,JSON.stringify({v:1,s:b64(vsalt),i:b64(iv),c:b64(ct)}));}catch(e){}
+}
+function save(){if(!vkey)return;clearTimeout(stimer);stimer=setTimeout(persist,500)}
+function wipe(){clearTimeout(stimer);vkey=null;vsalt=null;const s=ls();try{s&&s.removeItem(VKEY)}catch(e){}}
+function apply(d){
+  if(!d||typeof d!=='object')return;
+  for(const id of NUM)$(id).value=typeof d[id]==='string'?d[id].slice(0,40):'';
+  const ds=d.dates&&typeof d.dates==='object'?d.dates:{};
+  for(const id of DATED){const v=String(ds[id]||'');$(id+'_d').value=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:''}
+  const pick=(sel,v)=>document.querySelector(sel+'[value="'+String(v).replace(/[^A-Za-z0-9]/g,'')+'"]');
+  if(pick('#cur option',d.cur))$('cur').value=d.cur;
+  if(pick('#gk option',d.gk))$('gk').value=d.gk;
+  for(const n of ['basis','cal','hm']){const o=pick('input[name='+n+']',d[n]);if(o)o.checked=true}
+  $('jwi').checked=!!d.jwi;
+}
+function load(){
+  const s=ls();let l=null,blob=null;
+  try{if(s){for(const k of OLD)s.removeItem(k);l=s.getItem(LKEY);blob=s.getItem(VKEY)}}catch(e){}
+  if(blob&&CR){$('lock').hidden=false;for(const id of NUM)$(id).value=(id==='pg'||id==='ps')?SAMPLE[id]:''}
+  else{for(const id of NUM)$(id).value=SAMPLE[id];for(const id in SDATE)$(id+'_d').value=SDATE[id]}
+  if(!l||!T[l]){const n=(navigator.language||'fr').slice(0,2);l=T[n]?n:'fr'}
+  setLang(l);
+}
+$('mem').addEventListener('change',()=>{
+  const on=$('mem').checked;$('pinbox').hidden=!on;$('pinmsg').textContent='';
+  if(on&&(!CR||!ls())){$('mem').checked=false;$('pinbox').hidden=false;$('pinmsg').textContent=t('no_crypto');return}
+  if(on)$('pin').focus();else wipe();
+});
+$('pinok').addEventListener('click',async()=>{
+  const pin=$('pin').value;if(pin.length<6){$('pinmsg').textContent=t('pin_short');return}
+  $('pinmsg').textContent=t('working');
+  try{vsalt=crypto.getRandomValues(new Uint8Array(16));vkey=await derive(pin,vsalt);$('pin').value='';await persist();$('pinmsg').textContent=t('pin_ok')}
+  catch(e){vkey=null;$('mem').checked=false;$('pinmsg').textContent=t('no_crypto')}
+});
+$('unl').addEventListener('click',async()=>{
+  const now=Date.now();if(now<lockUntil){$('umsg').textContent=t('wait',{n:Math.ceil((lockUntil-now)/1000)});return}
+  const s=ls(),pin=$('upin').value;$('umsg').textContent=t('working');
+  try{const o=JSON.parse(s.getItem(VKEY));if(!o||o.v!==1)throw 0;
+    const salt=ub64(o.s),k=await derive(pin,salt);
+    const pt=await CR.decrypt({name:'AES-GCM',iv:ub64(o.i)},k,ub64(o.c));
+    apply(JSON.parse(new TextDecoder().decode(pt)));vkey=k;vsalt=salt;fails=0;
+    $('upin').value='';$('lock').hidden=true;$('mem').checked=true;render();$('toast').textContent=t('unlocked');
+  }catch(e){fails++;if(fails>=3)lockUntil=Date.now()+1000*Math.min(60,2**(fails-2));$('umsg').textContent=t('bad_pin')}
+});
+$('forget').addEventListener('click',()=>{wipe();$('lock').hidden=true;$('upin').value='';render()});
+for(const [i,bt] of [['pin','pinok'],['upin','unl']])$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$(bt).click()}});
+
+$('f').addEventListener('input',render);
+$('f').addEventListener('change',render);
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('cur').addEventListener('change',()=>{setCur(true);render()});
+for(const b of document.querySelectorAll('.langs button'))b.addEventListener('click',()=>setLang(b.dataset.l));
+for(const b of document.querySelectorAll('.q'))b.addEventListener('click',e=>{
+  e.preventDefault();const d=$('d-'+b.dataset.d),open=d.hidden;d.hidden=!open;b.setAttribute('aria-expanded',String(open));
+});
+$('clr').addEventListener('click',()=>{
+  for(const id of NUM)if(id!=='pg'&&id!=='ps')$(id).value='';
+  for(const id of DATED)$(id+'_d').value='';
+  $('mem').checked=false;$('jwi').checked=false;$('pinbox').hidden=true;wipe();
+  render();$('toast').textContent=t('cleared');
+});
+$('copy').addEventListener('click',async()=>{
+  const c=compute(),f=v=>money.format(v);
+  const txt=[t('sum_t')+' ('+fd(c.now)+')',...c.items.map(it=>t(it.k)+' : '+f(it.v)+(it.d?' ('+fd(it.d)+')':'')),
+    t('r_gross')+' : '+f(c.gross),t('r_debts')+' : '+f(c.debts),t('r_net')+' : '+f(c.net),
+    t('nis_w')+' ('+t(c.basis==='gold'?'n_gold':'n_silver')+') : '+f(c.nis),
+    ...(c.dueDate?[t('sum_due')+' : '+fd(c.dueDate)]:[]),t('due_l')+' : '+f(c.due),t('sum_n')].join('\n');
+  try{await navigator.clipboard.writeText(txt);$('toast').textContent=t('copied')}catch(e){$('toast').textContent=t('copyno')}
+});
+load();
+}
+</script>
+<script src="sw-register.js" defer></script>
+</body>
+</html>

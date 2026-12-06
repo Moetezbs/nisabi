@@ -1,0 +1,7 @@
+{
+  "appId": "app.nisabi.zakat",
+  "appName": "Nisabi",
+  "webDir": "site",
+  "android": { "backgroundColor": "#1739a8" },
+  "ios": { "backgroundColor": "#1739a8", "contentInset": "always" }
+}
