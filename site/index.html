@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bzIyxhQacYxPJJOjRRnDtiQkSpvKg3XXTSx+N7ybKXA='; style-src 'sha256-gqpCCgsq5L1QDGc+XAmFV+d13N7CVT/leuPMN4742dw='; img-src data: 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types nisabi-sw; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-J/geDwXHivNGLCcpWwdTdlLeypAJQ/qrHp8LLWksVpM='; style-src 'sha256-E0sk0h06mWqD7fV5bHLiLOmgUKCeLBoGauWnGfVMoGI='; img-src data: 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types nisabi-sw; manifest-src 'self'; worker-src 'self'">
 <meta name="referrer" content="no-referrer">
 <title>Nisabi</title>
 <style>
@@ -106,10 +106,13 @@ footer{font-size:13px;color:var(--mute);text-align:center;padding:10px 16px 90px
 @media(max-width:600px){.row,.cols{grid-template-columns:minmax(0,1fr)}.cols{display:none}.row>input,.row>select{max-width:none;justify-self:stretch}.vd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}td{padding:7px 14px}.slip .top,.meter,.actions{padding-inline:14px}}
 .wrap{max-width:720px}
 main{padding:18px max(4vw,14px) 40px}
-.prog{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 18px;counter-reset:p}
-.prog li{flex:1;counter-increment:p;font-size:13px;font-weight:600;color:var(--mute);border-top:4px solid var(--line);padding-top:6px}
-.prog li::before{content:counter(p) ". "}
-.prog li.on{color:var(--bt);border-color:var(--blue)}.prog li.done{border-color:var(--blue)}
+.prog{margin:0 0 20px}.pt{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.ptrack{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pfill{height:100%;width:0;border-radius:3px;background:var(--blue);transition:width .3s}
+.qscr h1{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.qscr h1 .q{width:30px;height:30px;font-size:15px}
+.qscr>.def{margin:10px 0 0}
+.yn.big{margin:20px 0 16px}.yn.big label{flex:1;min-height:58px;font-size:17px;background:var(--card)}
+.yn.big label:has(input:checked){background:var(--blue)}
+.fields[hidden],.nav2 [hidden]{display:none}
 .scr h1{font-size:clamp(26px,4vw,34px);outline:0}
 .lead{color:var(--mute);margin:.4em 0 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 18px;margin:0 0 16px}
@@ -132,7 +135,7 @@ main{padding:18px max(4vw,14px) 40px}
 details.card>summary{cursor:pointer;padding:14px 0;font-weight:600;color:var(--bt)}
 details.adv{border-top:1px solid var(--line)}
 .more .gloss,.more .info{margin:0 0 14px}
-@media(max-width:900px){body:not([data-p="1"]) .bar{display:none}}
+@media(max-width:900px){body:not([data-p="q"]) .bar{display:none}}
 @media(max-width:600px){.qc{grid-template-columns:minmax(0,1fr)}.yn label{flex:1}.dw input{max-width:none}}
 @media(prefers-reduced-motion:reduce){.fill{transition:none}}
 </style>
@@ -144,7 +147,7 @@ details.adv{border-top:1px solid var(--line)}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nisabi">
 </head>
-<body data-p="0">
+<body>
 <div class="nav"><div class="wrap">
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b6ef5"/><stop offset="1" stop-color="#1739a8"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lg)"/><circle cx="20" cy="20" r="10.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="M20 9.5a10.5 10.5 0 0 1 10.5 10.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#fff"/></svg><span data-t="brand">Nisabi</span></div>
 <div class="langs" role="group" aria-label="Langue / Language / اللغة">
@@ -152,42 +155,110 @@ details.adv{border-top:1px solid var(--line)}
 </div></div>
 
 <main><div class="wrap">
-<ol class="prog" id="prog"><li data-t="st1"></li><li data-t="st2"></li><li data-t="st3"></li></ol>
+<div class="prog" id="prog"><div class="pt"><span id="pl"></span><span id="pn"></span></div><div class="ptrack"><div class="pfill" id="pf"></div></div></div>
 <form id="f" novalidate autocomplete="off">
 <div id="lock" class="vault" hidden><p data-t="unlock_t"></p><label for="upin" data-t="pin_l2"></label><div class="vrow"><input type="password" id="upin" autocomplete="current-password" maxlength="128"><button type="button" class="btn" id="unl" data-t="unlock"></button><button type="button" class="btn ghost" id="forget" data-t="forget"></button></div><p class="vmsg" id="umsg" role="status"></p></div>
 
-<section class="scr" id="p0">
+<section class="scr" id="s-cur">
 <h1 tabindex="-1" data-t="q_title"></h1><p class="lead" data-t="q_lead"></p>
-<div class="card">
-<div class="row"><label for="cur" data-t="cur"></label><select id="cur">
-<option value="EUR">EUR €</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="CHF">CHF</option><option value="CAD">CAD</option><option value="TND">TND</option><option value="MAD">MAD</option><option value="DZD">DZD</option><option value="XOF">XOF</option><option value="SAR">SAR</option><option value="AED">AED</option></select></div>
-<div id="qs"></div>
-</div>
-<div class="nav2"><span></span><button type="button" class="btn" id="go1" data-t="next"></button></div>
+<div class="card"><div class="row"><label for="cur" data-t="cur"></label><select id="cur">
+<option value="EUR">EUR €</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="CHF">CHF</option><option value="CAD">CAD</option><option value="TND">TND</option><option value="MAD">MAD</option><option value="DZD">DZD</option><option value="XOF">XOF</option><option value="SAR">SAR</option><option value="AED">AED</option></select></div></div>
+<div class="nav2"><span></span><button type="button" class="btn" data-next data-t="start"></button></div>
 </section>
-
-<section class="scr" id="p1" hidden>
-<h1 tabindex="-1" data-t="a_title"></h1><p class="lead" data-t="a_lead"></p>
-<div class="card">
-<p class="empty" id="none1" data-t="none_sel"></p>
-<div class="row" data-q="cash"><div class="lab"><label for="cash" data-t="cash"></label><button type="button" class="q" data-x="h-cash">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="cash"><p class="def" id="h-cash" data-t="cash_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="cash_d" hidden></div><p class="msg"></p></div>
-<div class="row" data-q="sav"><div class="lab"><label for="sav" data-t="sav"></label><button type="button" class="q" data-x="h-sav">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="sav"><p class="def" id="h-sav" data-t="sav_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="sav_d" hidden></div><p class="msg"></p></div>
-<div class="row" data-q="inc"><div class="lab"><label for="inc" data-t="inc"></label><button type="button" class="q" data-x="h-inc">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="inc"><p class="def" id="h-inc" data-t="inc_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="inc_d" hidden></div><p class="msg"></p></div>
-<div class="row" data-q="gold"><div class="lab"><label for="gw" data-t="gold"></label><button type="button" class="q" data-x="h-carat">?</button></div><div class="pair"><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="gw"><select id="gk" aria-label="Carat"><option value="24">24 K</option><option value="22">22 K</option><option value="21">21 K</option><option value="18" selected>18 K</option></select></div><p class="def" id="h-carat" data-g="3" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="gw_d" hidden></div><p class="msg"></p></div>
-<div class="row" data-q="gold"><div class="lab"><label for="jw" data-t="jw"></label><button type="button" class="q" data-x="h-jw">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="jw"><p class="def" id="h-jw" data-t="jw_h2" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="jw_d" hidden></div><p class="msg"></p></div>
-<label class="chk" data-q="gold"><input type="checkbox" id="jwi"><span data-t="jwi"></span></label>
-<div class="row" data-q="silver"><div class="lab"><label for="sg" data-t="silver"></label><button type="button" class="q" data-x="h-sg">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="sg"><p class="def" id="h-sg" data-t="silver_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="sg_d" hidden></div><p class="msg"></p></div>
-<div class="row" data-q="stk"><div class="lab"><label for="stk" data-t="stk"></label><button type="button" class="q" data-x="h-stk">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="stk"><p class="def" id="h-stk" data-t="stk_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="stk_d" hidden></div><p class="msg"></p></div>
-<div class="row" data-q="trd"><div class="lab"><label for="trd" data-t="trd"></label><button type="button" class="q" data-x="h-trd">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="trd"><p class="def" id="h-trd" data-t="trd_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="trd_d" hidden></div><p class="msg"></p></div>
-<div class="row" data-q="rec"><div class="lab"><label for="rec" data-t="rec"></label><button type="button" class="q" data-x="h-rec">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="rec"><p class="def" id="h-rec" data-t="rec_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="rec_d" hidden></div><p class="msg"></p></div>
-<div class="row" data-q="oth"><div class="lab"><label for="oth" data-t="oth"></label><button type="button" class="q" data-x="h-oth">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="oth"><p class="def" id="h-oth" data-t="qh_oth" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="oth_d" hidden></div><p class="msg"></p></div>
-<div class="row" data-q="dbt"><div class="lab"><label for="dbt" data-t="dbt"></label><button type="button" class="q" data-x="h-debt">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="dbt"><p class="def" id="h-debt" data-g="4" hidden></p><p class="msg"></p></div>
-<div class="row" data-q="dbt"><div class="lab"><label for="bil" data-t="bil"></label><button type="button" class="q" data-x="h-bil">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="bil"><p class="def" id="h-bil" data-t="bil_h" hidden></p><p class="msg"></p></div>
+<section class="scr qscr" id="s-cash" data-q="cash" hidden>
+<h1 tabindex="-1"><span data-t="q_cash"></span><button type="button" class="q" data-x="qh-cash">?</button></h1>
+<p class="def" id="qh-cash" data-t="qh_cash" hidden></p>
+<div class="yn big" role="radiogroup"><label><input type="radio" name="q_cash" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_cash" value="0"><span data-t="no"></span></label></div>
+<div class="card fields" hidden>
+<div class="row"><div class="lab"><label for="cash" data-t="cash"></label><button type="button" class="q" data-x="h-cash">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="cash"><p class="def" id="h-cash" data-t="cash_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="cash_d" hidden></div><p class="msg"></p></div>
 </div>
-<div class="nav2"><button type="button" class="btn ghost" data-go="0" data-t="back"></button><button type="button" class="btn" id="go2" data-t="see"></button></div>
+<div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
 </section>
-
-<section class="scr" id="p2" hidden>
+<section class="scr qscr" id="s-sav" data-q="sav" hidden>
+<h1 tabindex="-1"><span data-t="q_sav"></span><button type="button" class="q" data-x="qh-sav">?</button></h1>
+<p class="def" id="qh-sav" data-t="qh_sav" hidden></p>
+<div class="yn big" role="radiogroup"><label><input type="radio" name="q_sav" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_sav" value="0"><span data-t="no"></span></label></div>
+<div class="card fields" hidden>
+<div class="row"><div class="lab"><label for="sav" data-t="sav"></label><button type="button" class="q" data-x="h-sav">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="sav"><p class="def" id="h-sav" data-t="sav_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="sav_d" hidden></div><p class="msg"></p></div>
+</div>
+<div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
+</section>
+<section class="scr qscr" id="s-inc" data-q="inc" hidden>
+<h1 tabindex="-1"><span data-t="q_inc"></span><button type="button" class="q" data-x="qh-inc">?</button></h1>
+<p class="def" id="qh-inc" data-t="qh_inc" hidden></p>
+<div class="yn big" role="radiogroup"><label><input type="radio" name="q_inc" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_inc" value="0"><span data-t="no"></span></label></div>
+<div class="card fields" hidden>
+<div class="row"><div class="lab"><label for="inc" data-t="inc"></label><button type="button" class="q" data-x="h-inc">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="inc"><p class="def" id="h-inc" data-t="inc_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="inc_d" hidden></div><p class="msg"></p></div>
+</div>
+<div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
+</section>
+<section class="scr qscr" id="s-gold" data-q="gold" hidden>
+<h1 tabindex="-1"><span data-t="q_gold"></span><button type="button" class="q" data-x="qh-gold">?</button></h1>
+<p class="def" id="qh-gold" data-t="qh_gold" hidden></p>
+<div class="yn big" role="radiogroup"><label><input type="radio" name="q_gold" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_gold" value="0"><span data-t="no"></span></label></div>
+<div class="card fields" hidden>
+<div class="row"><div class="lab"><label for="gw" data-t="gold"></label><button type="button" class="q" data-x="h-carat">?</button></div><div class="pair"><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="gw"><select id="gk" aria-label="Carat"><option value="24">24 K</option><option value="22">22 K</option><option value="21">21 K</option><option value="18" selected>18 K</option></select></div><p class="def" id="h-carat" data-g="3" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="gw_d" hidden></div><p class="msg"></p></div>
+<div class="row"><div class="lab"><label for="jw" data-t="jw"></label><button type="button" class="q" data-x="h-jw">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="jw"><p class="def" id="h-jw" data-t="jw_h2" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="jw_d" hidden></div><p class="msg"></p></div>
+<label class="chk"><input type="checkbox" id="jwi"><span data-t="jwi"></span></label>
+</div>
+<div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
+</section>
+<section class="scr qscr" id="s-silver" data-q="silver" hidden>
+<h1 tabindex="-1"><span data-t="q_silver"></span><button type="button" class="q" data-x="qh-silver">?</button></h1>
+<p class="def" id="qh-silver" data-t="qh_silver" hidden></p>
+<div class="yn big" role="radiogroup"><label><input type="radio" name="q_silver" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_silver" value="0"><span data-t="no"></span></label></div>
+<div class="card fields" hidden>
+<div class="row"><div class="lab"><label for="sg" data-t="silver"></label><button type="button" class="q" data-x="h-sg">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="sg"><p class="def" id="h-sg" data-t="silver_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="sg_d" hidden></div><p class="msg"></p></div>
+</div>
+<div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
+</section>
+<section class="scr qscr" id="s-stk" data-q="stk" hidden>
+<h1 tabindex="-1"><span data-t="q_stk"></span><button type="button" class="q" data-x="qh-stk">?</button></h1>
+<p class="def" id="qh-stk" data-t="qh_stk" hidden></p>
+<div class="yn big" role="radiogroup"><label><input type="radio" name="q_stk" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_stk" value="0"><span data-t="no"></span></label></div>
+<div class="card fields" hidden>
+<div class="row"><div class="lab"><label for="stk" data-t="stk"></label><button type="button" class="q" data-x="h-stk">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="stk"><p class="def" id="h-stk" data-t="stk_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="stk_d" hidden></div><p class="msg"></p></div>
+</div>
+<div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
+</section>
+<section class="scr qscr" id="s-trd" data-q="trd" hidden>
+<h1 tabindex="-1"><span data-t="q_trd"></span><button type="button" class="q" data-x="qh-trd">?</button></h1>
+<p class="def" id="qh-trd" data-t="qh_trd" hidden></p>
+<div class="yn big" role="radiogroup"><label><input type="radio" name="q_trd" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_trd" value="0"><span data-t="no"></span></label></div>
+<div class="card fields" hidden>
+<div class="row"><div class="lab"><label for="trd" data-t="trd"></label><button type="button" class="q" data-x="h-trd">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="trd"><p class="def" id="h-trd" data-t="trd_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="trd_d" hidden></div><p class="msg"></p></div>
+</div>
+<div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
+</section>
+<section class="scr qscr" id="s-rec" data-q="rec" hidden>
+<h1 tabindex="-1"><span data-t="q_rec"></span><button type="button" class="q" data-x="qh-rec">?</button></h1>
+<p class="def" id="qh-rec" data-t="qh_rec" hidden></p>
+<div class="yn big" role="radiogroup"><label><input type="radio" name="q_rec" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_rec" value="0"><span data-t="no"></span></label></div>
+<div class="card fields" hidden>
+<div class="row"><div class="lab"><label for="rec" data-t="rec"></label><button type="button" class="q" data-x="h-rec">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="rec"><p class="def" id="h-rec" data-t="rec_h" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="rec_d" hidden></div><p class="msg"></p></div>
+</div>
+<div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
+</section>
+<section class="scr qscr" id="s-oth" data-q="oth" hidden>
+<h1 tabindex="-1"><span data-t="q_oth"></span><button type="button" class="q" data-x="qh-oth">?</button></h1>
+<p class="def" id="qh-oth" data-t="qh_oth" hidden></p>
+<div class="yn big" role="radiogroup"><label><input type="radio" name="q_oth" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_oth" value="0"><span data-t="no"></span></label></div>
+<div class="card fields" hidden>
+<div class="row"><div class="lab"><label for="oth" data-t="oth"></label><button type="button" class="q" data-x="h-oth">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="oth"><p class="def" id="h-oth" data-t="qh_oth" hidden></p><div class="dw"><button type="button" class="dl" data-t="add_date"></button><input type="date" class="dt" id="oth_d" hidden></div><p class="msg"></p></div>
+</div>
+<div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
+</section>
+<section class="scr qscr" id="s-dbt" data-q="dbt" hidden>
+<h1 tabindex="-1"><span data-t="q_dbt"></span><button type="button" class="q" data-x="qh-dbt">?</button></h1>
+<p class="def" id="qh-dbt" data-t="qh_dbt" hidden></p>
+<div class="yn big" role="radiogroup"><label><input type="radio" name="q_dbt" value="1"><span data-t="yes"></span></label><label><input type="radio" name="q_dbt" value="0"><span data-t="no"></span></label></div>
+<div class="card fields" hidden>
+<div class="row"><div class="lab"><label for="dbt" data-t="dbt"></label><button type="button" class="q" data-x="h-debt">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="dbt"><p class="def" id="h-debt" data-g="4" hidden></p><p class="msg"></p></div>
+<div class="row"><div class="lab"><label for="bil" data-t="bil"></label><button type="button" class="q" data-x="h-bil">?</button></div><input type="text" inputmode="decimal" maxlength="40" spellcheck="false" id="bil"><p class="def" id="h-bil" data-t="bil_h" hidden></p><p class="msg"></p></div>
+</div>
+<div class="nav2"><button type="button" class="btn ghost" data-prev data-t="back"></button><button type="button" class="btn" data-next data-t="cont" hidden></button></div>
+</section>
+<section class="scr" id="s-res" hidden>
 <h1 tabindex="-1" data-t="r_title"></h1>
 <div id="res" class="slip" aria-live="polite">
 <div class="top"><div class="k" data-t="due_l"></div><div class="amt" id="amt">0</div><div class="status" id="st"></div></div>
@@ -214,7 +285,7 @@ details.adv{border-top:1px solid var(--line)}
 <label class="chk"><input type="checkbox" id="mem"><span data-t="mem"></span></label>
 <div id="pinbox" class="vault" hidden><label for="pin" data-t="pin_l"></label><div class="vrow"><input type="password" id="pin" autocomplete="new-password" maxlength="128"><button type="button" class="btn" id="pinok" data-t="pin_save"></button></div><p class="vmsg" id="pinmsg" role="status"></p></div>
 </details>
-<div class="nav2"><button type="button" class="btn ghost" data-go="1" data-t="back"></button><button type="button" class="btn ghost" id="clr" data-t="restart"></button></div>
+<div class="nav2"><button type="button" class="btn ghost" data-prev data-t="edit"></button><button type="button" class="btn ghost" id="clr" data-t="restart"></button></div>
 </section>
 </form>
 
@@ -323,17 +394,17 @@ ar:{mem:"حفظ إدخالاتي على هذا الجهاز مشفّرة برم�
 sec:["لا موارد خارجية: لا خطوط ولا سكربتات ولا أدوات تتبع. سياسة الأمان (CSP) لا تسمح إلا بشيفرة الصفحة نفسها، المتحقق منها ببصمة SHA-256، وتحظر أي اتصال خارجي.","يُتحقق من كل إدخال (أرقام موجبة، تواريخ ماضية، حد أقصى) ولا يُدرج العرض أي HTML خام (Trusted Types مفروضة): لا مجال للحقن.","الحفظ اختياري ومشفّر (AES-256-GCM، مفتاح مشتق من رمزك عبر PBKDF2-SHA-256 بـ600,000 تكرار). بدون الرمز تبقى البيانات غير مقروءة، و«مسح الكل» يحذفها."]}};
 for(const l in Y)Object.assign(T[l],Y[l]);
 const Z={
-fr:{q_title:"Qu'est-ce que vous possédez ?",q_lead:"Répondez par oui ou non. Tout reste sur votre appareil.",a_title:"Vos montants",a_lead:"Indiquez la valeur actuelle de chaque bien.",r_title:"Votre zakat",st1:"Vos biens",st2:"Montants",st3:"Résultat",next:"Suivant",back:"Retour",see:"Voir le résultat",restart:"Recommencer",yes:"Oui",no:"Non",help:"Aide",add_date:"Moins d'un an ? Ajouter la date",none_sel:"Vous n'avez coché aucun bien. Revenez en arrière pour répondre aux questions.",settings:"Cours et réglages",more:"En savoir plus",
+fr:{q_title:"Calculons votre zakat",q_lead:"Quelques questions, une à la fois. Tout reste sur votre appareil.",start:"Commencer",cont:"Continuer",edit:"Modifier mes réponses",p_q:"Question {a} sur {b}",p_cur:"Devise",p_res:"Résultat",a_title:"Vos montants",a_lead:"Indiquez la valeur actuelle de chaque bien.",r_title:"Votre zakat",st1:"Vos biens",st2:"Montants",st3:"Résultat",next:"Suivant",back:"Retour",see:"Voir le résultat",restart:"Recommencer",yes:"Oui",no:"Non",help:"Aide",add_date:"Moins d'un an ? Ajouter la date",none_sel:"Vous n'avez coché aucun bien. Revenez en arrière pour répondre aux questions.",settings:"Cours et réglages",more:"En savoir plus",
 q_cash:"Avez-vous de l'argent liquide ou sur un compte courant ?",q_sav:"Avez-vous de l'épargne ?",q_inc:"Vous reste-t-il des revenus non dépensés ?",q_gold:"Avez-vous de l'or ?",q_silver:"Avez-vous de l'argent (le métal) ?",q_stk:"Avez-vous des actions, fonds ou crypto ?",q_trd:"Avez-vous des marchandises à vendre ?",q_rec:"Quelqu'un vous doit-il de l'argent ?",q_oth:"Avez-vous d'autres biens soumis à la zakat ?",q_dbt:"Avez-vous des dettes ou factures à payer ?",
 qh_cash:"Billets, pièces, compte bancaire.",qh_sav:"Livrets, comptes épargne, dépôts.",qh_inc:"Salaire, loyers ou primes reçus et pas encore dépensés.",qh_gold:"Lingots, pièces ou bijoux en or.",qh_silver:"Lingots, pièces ou objets en argent.",qh_stk:"Valeur actuelle de vos placements.",qh_trd:"Stock d'un commerce, compté au prix de revente.",qh_rec:"Argent prêté que vous êtes sûr de récupérer.",qh_oth:"Tout autre bien destiné à être vendu ou qui rapporte.",qh_dbt:"Échéances de l'année et factures non payées : elles sont déduites.",
 gold:"Or (lingots, pièces)",jw:"Bijoux en or portés",jw_h2:"Poids en grammes, 18 carats. Comptés seulement si vous cochez la case ci-dessous.",jwi:"Compter les bijoux portés (avis hanafite)",pg:"Prix de l'or 24 carats (par gramme)",ps:"Prix de l'argent (par gramme)",
 title:"Nisabi",footer:"Outil indicatif. Aucune donnée ne quitte votre appareil."},
-en:{q_title:"What do you own?",q_lead:"Answer yes or no. Everything stays on your device.",a_title:"Your amounts",a_lead:"Enter the current value of each asset.",r_title:"Your zakat",st1:"Your assets",st2:"Amounts",st3:"Result",next:"Next",back:"Back",see:"See the result",restart:"Start over",yes:"Yes",no:"No",help:"Help",add_date:"Less than a year? Add the date",none_sel:"You haven't selected any asset. Go back to answer the questions.",settings:"Prices and settings",more:"Learn more",
+en:{q_title:"Let's work out your zakat",q_lead:"A few questions, one at a time. Everything stays on your device.",start:"Start",cont:"Continue",edit:"Edit my answers",p_q:"Question {a} of {b}",p_cur:"Currency",p_res:"Result",a_title:"Your amounts",a_lead:"Enter the current value of each asset.",r_title:"Your zakat",st1:"Your assets",st2:"Amounts",st3:"Result",next:"Next",back:"Back",see:"See the result",restart:"Start over",yes:"Yes",no:"No",help:"Help",add_date:"Less than a year? Add the date",none_sel:"You haven't selected any asset. Go back to answer the questions.",settings:"Prices and settings",more:"Learn more",
 q_cash:"Do you have cash or money in a current account?",q_sav:"Do you have savings?",q_inc:"Do you have unspent income left?",q_gold:"Do you own gold?",q_silver:"Do you own silver (the metal)?",q_stk:"Do you have shares, funds or crypto?",q_trd:"Do you have goods for sale?",q_rec:"Does anyone owe you money?",q_oth:"Do you have other zakatable assets?",q_dbt:"Do you have debts or bills to pay?",
 qh_cash:"Notes, coins, bank account.",qh_sav:"Savings accounts, deposits.",qh_inc:"Salary, rent or bonuses received and not yet spent.",qh_gold:"Gold bars, coins or jewellery.",qh_silver:"Silver bars, coins or items.",qh_stk:"Current value of your investments.",qh_trd:"Business stock, counted at resale price.",qh_rec:"Money lent that you are sure to get back.",qh_oth:"Any other asset held for sale or income.",qh_dbt:"This year's instalments and unpaid bills: they are deducted.",
 gold:"Gold (bars, coins)",jw:"Gold jewellery worn",jw_h2:"Weight in grams, 18 carat. Only counted if you tick the box below.",jwi:"Count worn jewellery (Hanafi view)",pg:"Price of 24-carat gold (per gram)",ps:"Price of silver (per gram)",
 title:"Nisabi",footer:"Indicative tool. No data leaves your device."},
-ar:{q_title:"ماذا تملك؟",q_lead:"أجب بنعم أو لا. كل شيء يبقى على جهازك.",a_title:"مبالغك",a_lead:"أدخل القيمة الحالية لكل مال.",r_title:"زكاتك",st1:"أموالك",st2:"المبالغ",st3:"النتيجة",next:"التالي",back:"رجوع",see:"عرض النتيجة",restart:"البدء من جديد",yes:"نعم",no:"لا",help:"مساعدة",add_date:"أقل من عام؟ أضف التاريخ",none_sel:"لم تختر أي مال. ارجع للإجابة عن الأسئلة.",settings:"الأسعار والإعدادات",more:"لمعرفة المزيد",
+ar:{q_title:"لنحسب زكاتك",q_lead:"بضعة أسئلة، سؤال واحد في كل مرة. كل شيء يبقى على جهازك.",start:"ابدأ",cont:"متابعة",edit:"تعديل إجاباتي",p_q:"السؤال {a} من {b}",p_cur:"العملة",p_res:"النتيجة",a_title:"مبالغك",a_lead:"أدخل القيمة الحالية لكل مال.",r_title:"زكاتك",st1:"أموالك",st2:"المبالغ",st3:"النتيجة",next:"التالي",back:"رجوع",see:"عرض النتيجة",restart:"البدء من جديد",yes:"نعم",no:"لا",help:"مساعدة",add_date:"أقل من عام؟ أضف التاريخ",none_sel:"لم تختر أي مال. ارجع للإجابة عن الأسئلة.",settings:"الأسعار والإعدادات",more:"لمعرفة المزيد",
 q_cash:"هل لديك نقود أو مال في حساب جارٍ؟",q_sav:"هل لديك مدخرات؟",q_inc:"هل بقي لديك دخل لم تنفقه؟",q_gold:"هل تملك ذهبًا؟",q_silver:"هل تملك فضة؟",q_stk:"هل لديك أسهم أو صناديق أو عملات رقمية؟",q_trd:"هل لديك بضاعة للبيع؟",q_rec:"هل لك دين على أحد؟",q_oth:"هل لديك أموال زكوية أخرى؟",q_dbt:"هل عليك ديون أو فواتير؟",
 qh_cash:"أوراق نقدية، عملات، حساب بنكي.",qh_sav:"حسابات التوفير والودائع.",qh_inc:"راتب أو إيجار أو مكافآت قبضتها ولم تنفقها.",qh_gold:"سبائك أو عملات أو حُليّ ذهبية.",qh_silver:"سبائك أو عملات أو أدوات فضية.",qh_stk:"القيمة الحالية لاستثماراتك.",qh_trd:"بضاعة تجارية، تُحسب بسعر البيع.",qh_rec:"مال أقرضته وترجو استرداده.",qh_oth:"أي مال آخر مُعدّ للبيع أو يدرّ دخلًا.",qh_dbt:"أقساط العام والفواتير غير المدفوعة: تُخصم.",
 gold:"الذهب (سبائك، عملات)",jw:"حُليّ ذهبية تُلبس",jw_h2:"الوزن بالغرام، عيار 18. لا تُحتسب إلا إذا اخترت الخانة أدناه.",jwi:"احتساب الحُليّ الملبوسة (رأي الحنفية)",pg:"سعر الذهب عيار 24 (للغرام)",ps:"سعر الفضة (للغرام)",
@@ -476,7 +547,7 @@ function setLang(l){
   for(const b of document.querySelectorAll('.q')){const d=$(b.dataset.x);b.setAttribute('aria-label',d&&d.dataset.g?T[l].g[+d.dataset.g][0]:t('help'))}
   for(const id of DATED)$(id+'_d').setAttribute('aria-label',t('since'));
   const s=ls();try{s&&s.setItem(LKEY,l)}catch(e){}
-  setCur(false);render();
+  setCur(false);render();prog();
 }
 // Coffre local chiffré : AES-256-GCM, clé PBKDF2-SHA-256 (600 000 itérations), non extractible, gardée en mémoire seulement.
 const VKEY='zakat-vault-v1',OLD=['zakat-calc-v2','zakat-calc-v3'],ITER=600000;
@@ -546,45 +617,48 @@ $('unl').addEventListener('click',async()=>{
 $('forget').addEventListener('click',()=>{wipe();$('lock').hidden=true;$('upin').value='';render()});
 for(const [i,bt] of [['pin','pinok'],['upin','unl']])$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$(bt).click()}});
 
-// Parcours en trois écrans : questions oui/non, montants des biens retenus, résultat.
-function buildQs(){
-  $('qs').replaceChildren(...Q.map(([q])=>{
-    const c=mk('div','qc'),tt=mk('div','qt'),s=mk('span'),b=mk('button','q','?'),d=mk('p','def'),yn=mk('div','yn');
-    s.dataset.t='q_'+q;b.type='button';b.dataset.x='qh-'+q;d.id='qh-'+q;d.dataset.t='qh_'+q;d.hidden=true;
-    tt.append(s,b);yn.setAttribute('role','radiogroup');
-    for(const [v,k] of [['1','yes'],['0','no']]){const lb=mk('label'),i=mk('input'),sp=mk('span');i.type='radio';i.name='q_'+q;i.value=v;sp.dataset.t=k;lb.append(i,sp);yn.append(lb)}
-    c.append(tt,yn,d);s.id='ql-'+q;yn.setAttribute('aria-labelledby','ql-'+q);return c}));
-}
+// Parcours façon simulateur : une question par écran ; « Oui » ouvre les champs, « Non » passe à la suite.
+const S=['cur',...Q.map(x=>x[0]),'res'];let pos=0,booted=false;
+const scr=i=>$('s-'+S[i]);
 function refresh(){
-  let any=false;
-  for(const el of document.querySelectorAll('#p1 [data-q]')){const on=ans(el.dataset.q);el.hidden=!on;if(on)any=true}
-  $('none1').hidden=any;
+  for(const sc of document.querySelectorAll('.qscr')){const on=ans(sc.dataset.q);sc.querySelector('.fields').hidden=!on;sc.querySelector('[data-next]').hidden=!on}
   for(const id of DATED){const d=$(id+'_d');if(d.value){d.hidden=false;d.previousElementSibling.hidden=true}}
 }
-function go(n){
-  for(let i=0;i<3;i++)$('p'+i).hidden=i!==n;
-  document.body.dataset.p=String(n);
-  [...$('prog').children].forEach((li,i)=>{li.className=i===n?'on':i<n?'done':'';if(i===n)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current')});
-  if(booted){window.scrollTo(0,0);$('p'+n).querySelector('h1').focus({preventScroll:true})}
+function prog(){
+  const k=S[pos];$('pl').textContent=k==='cur'?t('p_cur'):k==='res'?t('p_res'):t('p_q',{a:String(pos),b:String(Q.length)});
+  $('pf').style.width=(pos/(S.length-1)*100)+'%';
 }
-$('go1').addEventListener('click',()=>{refresh();render();go(1)});
-$('go2').addEventListener('click',()=>{const c=compute();render();if(c.bad){const x=document.querySelector('#p1 [aria-invalid=true]');if(x)x.focus();return}go(2)});
-for(const b of document.querySelectorAll('[data-go]'))b.addEventListener('click',()=>go(+b.dataset.go));
+function go(i){
+  pos=Math.max(0,Math.min(S.length-1,i));
+  S.forEach((s,j)=>{scr(j).hidden=j!==pos});
+  document.body.dataset.p=S[pos]==='res'?'res':S[pos]==='cur'?'cur':'q';
+  prog();
+  if(booted){window.scrollTo(0,0);scr(pos).querySelector('h1').focus({preventScroll:true})}
+}
+function next(){
+  if(Q.some(x=>x[0]===S[pos])){const c=compute();render();const bad=scr(pos).querySelector('[aria-invalid=true]');if(bad){bad.focus();return}}
+  go(pos+1);
+}
+for(const b of document.querySelectorAll('[data-next]'))b.addEventListener('click',next);
+for(const b of document.querySelectorAll('[data-prev]'))b.addEventListener('click',()=>go(S[pos]==='res'?1:pos-1));
+for(const i of document.querySelectorAll('.qscr .yn input'))i.addEventListener('click',()=>{
+  refresh();render();
+  if(i.value==='0')setTimeout(()=>{if(i.checked)go(pos+1)},220);
+  else{const f=i.closest('.qscr').querySelector('.fields input[type=text]');if(f)f.focus()}
+});
 for(const b of document.querySelectorAll('.dl'))b.addEventListener('click',()=>{const d=b.nextElementSibling;b.hidden=true;d.hidden=false;d.focus()});
-$('qs').addEventListener('change',()=>{refresh();render()});
 $('f').addEventListener('input',render);
 $('f').addEventListener('change',render);
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('cur').addEventListener('change',()=>{setCur(true);render()});
 for(const b of document.querySelectorAll('.langs button'))b.addEventListener('click',()=>setLang(b.dataset.l));
-buildQs();
 for(const b of document.querySelectorAll('.q')){b.setAttribute('aria-expanded','false');b.addEventListener('click',e=>{
   e.preventDefault();const d=$(b.dataset.x),open=d.hidden;d.hidden=!open;b.setAttribute('aria-expanded',String(open));
 })}
 $('clr').addEventListener('click',()=>{
   for(const id of NUM)if(id!=='pg'&&id!=='ps')$(id).value='';
   for(const id of DATED)$(id+'_d').value='';
-  for(const o of document.querySelectorAll('#qs input'))o.checked=false;
+  for(const o of document.querySelectorAll('.qscr .yn input'))o.checked=false;
   $('mem').checked=false;$('jwi').checked=false;$('pinbox').hidden=true;wipe();
   refresh();render();go(0);
 });
@@ -596,7 +670,7 @@ $('copy').addEventListener('click',async()=>{
     ...(c.dueDate?[t('sum_due')+' : '+fd(c.dueDate)]:[]),t('due_l')+' : '+f(c.due),t('sum_n')].join('\n');
   try{await navigator.clipboard.writeText(txt);$('toast').textContent=t('copied')}catch(e){$('toast').textContent=t('copyno')}
 });
-let booted=false;load();refresh();go(0);booted=true;
+load();refresh();go(0);booted=true;
 }
 </script>
 <script src="sw-register.js" defer></script>

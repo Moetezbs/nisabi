@@ -8,38 +8,41 @@ const p = await ctx.newPage();
 const errs = [];
 p.on('console', m => { if (['error','warning'].includes(m.type())) errs.push(m.text()); });
 p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-await p.goto(url); await p.waitForTimeout(500);
+await p.goto(url); await p.waitForTimeout(400);
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
-ok(await p.isVisible('#p0') && !(await p.isVisible('#p1')), 'écran 1 visible seul');
-ok((await p.locator('.qc').count()) === 10, '10 questions');
-await p.screenshot({ path: '/tmp/v2-p0.png', fullPage: true });
-const yes = q => p.click(`input[name=q_${q}][value="1"] >> xpath=..`);
-const no = q => p.click(`input[name=q_${q}][value="0"] >> xpath=..`);
-for (const q of ['cash','sav','gold','dbt']) await yes(q);
-for (const q of ['inc','silver','stk','trd','rec','oth']) await no(q);
-await p.click('#go1');
-ok(await p.isVisible('#cash') && await p.isVisible('#gw') && !(await p.isVisible('#stk')), 'seuls les biens « oui » sont affichés');
-await p.fill('#cash','3200'); await p.fill('#sav','12500'); await p.fill('#gw','40'); await p.fill('#dbt','2400'); await p.fill('#bil','650');
-await p.click('.row[data-q=cash] .dl'); ok(await p.isVisible('#cash_d'), 'le champ date apparaît');
-await p.screenshot({ path: '/tmp/v2-p1.png', fullPage: true });
-await p.click('#go2');
-ok(await p.isVisible('#p2'), 'écran résultat');
-const amt = await p.textContent('#amt'); ok(amt.includes('400,78'), 'montant attendu 400,78 € → ' + amt);
-await p.screenshot({ path: '/tmp/v2-p2.png', fullPage: true });
-// revenir et dire non à l'or : il ne doit plus compter
-await p.click('#p2 [data-go="1"]'); await p.click('#p1 [data-go="0"]'); await no('gold'); await p.click('#go1'); await p.click('#go2');
-const amt2 = await p.textContent('#amt'); ok(amt2.includes('316,25'), 'or exclu → 316,25 € → ' + amt2);
-// erreur de saisie bloque
-await p.click('#p2 [data-go="1"]'); await p.fill('#cash','abc'); await p.click('#go2');
-ok(await p.isVisible('#p1'), 'saisie invalide : reste sur les montants');
-await p.fill('#cash','3200');
-// langues
-await p.click('button[data-l=ar]'); ok(await p.getAttribute('html','dir') === 'rtl', 'arabe en RTL');
-await p.screenshot({ path: '/tmp/v2-ar.png', fullPage: true });
-await p.click('button[data-l=en]'); ok((await p.textContent('#p1 h1')) === 'Your amounts', 'anglais');
-const empty = await p.evaluate(() => [...document.querySelectorAll('[data-t]')].filter(e => e.textContent.trim()==='' ).map(e=>e.dataset.t));
+const vis = async q => (await p.locator('section.scr:visible').getAttribute('id')) === q;
+ok(await vis('s-cur'), 'écran devise au départ');
+await p.screenshot({ path: '/tmp/v3-cur.png' });
+await p.click('#s-cur [data-next]'); ok(await vis('s-cash'), 'question 1 : espèces');
+ok((await p.textContent('#pl')) === 'Question 1 sur 10', 'progression « Question 1 sur 10 »');
+ok(!(await p.isVisible('#s-cash .fields')), 'champs cachés avant la réponse');
+const yes = q => p.click(`#s-${q} input[value="1"] >> xpath=..`);
+const no = async q => { await p.click(`#s-${q} input[value="0"] >> xpath=..`); await p.waitForTimeout(350); };
+const cont = q => p.click(`#s-${q} [data-next]`);
+await yes('cash'); ok(await p.isVisible('#cash'), 'Oui → champ affiché');
+await p.screenshot({ path: '/tmp/v3-yes.png' });
+await p.fill('#cash', 'abc'); await cont('cash'); ok(await vis('s-cash'), 'saisie invalide → reste sur la question');
+await p.fill('#cash', '3200'); await cont('cash'); ok(await vis('s-sav'), 'Continuer → question suivante');
+await yes('sav'); await p.fill('#sav', '12500'); await cont('sav');
+await no('inc'); ok(await vis('s-gold'), 'Non → passe directement à l’or');
+await yes('gold'); await p.fill('#gw', '40'); await cont('gold');
+for (const q of ['silver','stk','trd','rec','oth']) await no(q);
+ok(await vis('s-dbt'), 'arrivé aux dettes');
+await yes('dbt'); await p.fill('#dbt', '2400'); await p.fill('#bil', '650'); await cont('dbt');
+ok(await vis('s-res'), 'résultat');
+const amt = await p.textContent('#amt'); ok(amt.includes('400,78'), 'montant 400,78 € → ' + amt);
+await p.screenshot({ path: '/tmp/v3-res.png', fullPage: true });
+await p.click('#s-res [data-prev]'); ok(await vis('s-cash') && await p.isVisible('#cash'), 'Modifier → retour à la question 1 avec la réponse gardée');
+// retour arrière
+await cont('cash'); await p.click('#s-sav [data-prev]'); ok(await vis('s-cash'), 'Retour fonctionne');
+// réponse Non déjà cochée : recliquer Non avance
+await cont('cash'); await cont('sav'); ok(await vis('s-inc'), 'sur revenus'); await no('inc'); ok(await vis('s-gold'), 'recliquer Non avance');
+await p.click('button[data-l=ar]'); ok((await p.textContent('#pl')) === 'السؤال 4 من 10', 'arabe : ' + await p.textContent('#pl'));
+await p.screenshot({ path: '/tmp/v3-ar.png' });
+await p.click('button[data-l=en]');
+const empty = await p.evaluate(() => [...document.querySelectorAll('[data-t]')].filter(e => e.textContent.trim()==='').map(e=>e.dataset.t));
 ok(empty.length === 0, 'aucun texte manquant ' + JSON.stringify(empty));
-// recommencer
-await p.click('#go2'); await p.click('#clr'); ok(await p.isVisible('#p0') && !(await p.isChecked('input[name=q_cash][value="1"]')), 'recommencer remet à zéro');
+for (let i = 0; i < 12 && !(await vis('s-res')); i++) { const n = p.locator('section.scr:visible [data-next]:visible'); if (await n.count()) await n.click(); else { await p.locator('section.scr:visible input[value="0"] >> xpath=..').click(); await p.waitForTimeout(350); } }
+await p.click('#clr'); ok(await vis('s-cur') && !(await p.isChecked('#s-cash input[value="1"]')), 'Recommencer remet à zéro');
 console.log('errors:', JSON.stringify(errs));
 await b.close();
