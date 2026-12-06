@@ -1,13 +1,13 @@
 # Nisabi – version web (PWA)
 
-`site/` est le site prêt à mettre en ligne : l'application (copie de `zakat/index.html`), le manifeste, le service worker (hors ligne), les icônes et la politique de confidentialité (`confidentialite.html`, FR/AR/EN).
+`app/index.html` est la source de l'application. `site/` est le site prêt à mettre en ligne : l'application, le manifeste, le service worker (hors ligne), les icônes et la politique de confidentialité (`confidentialite.html`, FR/AR/EN).
 
 Icônes pour les stores : `site/icons/store-icon-1024.png` (App Store) et `site/icons/play-icon-512.png` (Google Play).
 
 ## Reconstruire après une mise à jour de l'application
 
-    python3 -I build/build.py zakat/index.html /tmp/nisabi-web
-    node build/render-icons.mjs /tmp/nisabi-web
+    python3 -I build/build.py app/index.html site
+    node build/render-icons.mjs site
 
 `build.py` ne touche pas au script de l'application (l'empreinte CSP reste valable). Il ajoute seulement à la CSP : `img-src 'self'`, `manifest-src 'self'`, `worker-src 'self'` et une politique Trusted Types `nisabi-sw` pour enregistrer le service worker.
 
